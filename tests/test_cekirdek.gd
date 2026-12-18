@@ -1,0 +1,189 @@
+extends SceneTree
+## Simülasyon testleri: godot --headless --script res://tests/test_cekirdek.gd
+
+const Dunya = preload("res://scripts/sim/dunya.gd")
+const S = preload("res://scripts/sim/sabit.gd")
+
+var gecen := 0
+var kalan := 0
+
+func _init() -> void:
+	_t_belirlenimci()
+	_t_kurek_basinc()
+	_t_kurekte_ates_yok()
+	_t_kutle_hiz()
+	_t_istasyon()
+	_t_dukkan()
+	_t_ayirma_yolcu()
+	_t_kirilma_yolcu()
+	_t_hizlaninca_duser()
+	_t_ates_isabet()
+	_t_cati_saldiri()
+	_t_taret()
+	_t_dolum()
+	_t_canlandir()
+	_t_zafer()
+	_t_tekme()
+	_t_istasyonda_yenilgi()
+	print("SONUC: %d gecti, %d kaldi" % [gecen, kalan])
+	quit(0 if kalan == 0 else 1)
+
+func ok(kosul: bool, ad: String) -> void:
+	if kosul:
+		gecen += 1
+	else:
+		kalan += 1
+		print("KALDI: ", ad)
+
+func _bos(n := 1) -> Array:
+	var a: Array = []
+	for i in n:
+		a.append({})
+	return a
+
+func _t_belirlenimci() -> void:
+	var a := Dunya.new(7)
+	var b := Dunya.new(7)
+	for i in 3000:
+		var k := [{"hareket": sin(i * 0.01), "ates": i % 7 == 0, "nisan": Vector2(-1, -0.2), "etkilesim": i % 300 < 100}]
+		a.adim(S.DT, k)
+		b.adim(S.DT, k.duplicate(true))
+	ok(a.yol == b.yol and a.zombiler.size() == b.zombiler.size() and a.hurda == b.hurda, "belirlenimci")
+
+func _t_kurek_basinc() -> void:
+	var d := Dunya.new(1)
+	d.oyuncular[0]["x"] = -6.0
+	var b0 := d.basinc
+	var k0 := d.komur
+	for i in 90:
+		d.adim(S.DT, [{"etkilesim": true}])
+	ok(d.komur == k0 - 2 and d.basinc > b0 + 0.15, "kurek basinci artirir, komur harcar")
+
+func _t_kurekte_ates_yok() -> void:
+	var d := Dunya.new(1)
+	d.oyuncular[0]["x"] = -6.0
+	d.adim(S.DT, [{"etkilesim": true, "ates": true}])
+	ok(d.istatistik["ates"] == 0, "kurek sallarken ates edilmez")
+
+func _t_kutle_hiz() -> void:
+	var d := Dunya.new(1)
+	var h1 := d.hedef_hiz()
+	d.vagonlar.append({"tur": "zirh", "can": 190.0, "can_max": 190.0, "yolcu": 2})
+	ok(d.hedef_hiz() < h1, "vagon eklemek treni yavaslatir")
+
+func _t_istasyon() -> void:
+	var d := Dunya.new(2)
+	d.yol = S.ISTASYONLAR[0] - 1.0
+	d.zombiler.clear()
+	d._zombi_ekle("yuruyen", d.arka() - 5.0, "kos", 6.0)
+	for i in 120:
+		d.adim(S.DT, _bos())
+	ok(d.durum == "istasyon", "istasyona varilir")
+	ok(d.zombiler.is_empty(), "istasyonda yerdeki zombiler kalir")
+	ok(d.yola_cik() and d.ayak == 1 and d.durum == "yol", "yola cikilir")
+
+func _t_dukkan() -> void:
+	var d := Dunya.new(3)
+	d.durum = "istasyon"
+	d.hurda = 30
+	var n := d.vagonlar.size()
+	ok(d.satin_al("vagon_taret") and d.vagonlar.size() == n + 1 and d.hurda == 8, "vagon satin alinir")
+	ok(not d.satin_al("vagon_zirh"), "parasi yetmeyen alinamaz")
+
+func _t_ayirma_yolcu() -> void:
+	var d := Dunya.new(4)
+	d.zombiler.clear()
+	d.vagonlar[0]["yolcu"] = 2
+	d.vagonlar[1]["yolcu"] = 3
+	d.oyuncular[0]["x"] = d.ayirma_x()
+	for i in 70:
+		d.adim(S.DT, [{"etkilesim": true}])
+	ok(d.vagonlar.size() == 1 and d.vagonlar[0]["yolcu"] == 5, "elle ayirmada yolcular one gecer")
+	ok(d.hedef_hiz() > 0.0, "ayirma sonrasi hiz")
+
+func _t_kirilma_yolcu() -> void:
+	var d := Dunya.new(5)
+	d.vagonlar[1]["yolcu"] = 4
+	d._vagon_hasar(1, 999.0)
+	ok(d.vagonlar.size() == 1 and d.istatistik["kaybedilen_yolcu"] == 4, "kirilan vagonun yolculari kaybolur")
+
+func _t_hizlaninca_duser() -> void:
+	var d := Dunya.new(6)
+	d.zombiler.clear()
+	d._zombi_ekle("yuruyen", d.arka(), "carp", 6.5)
+	d.hiz = 10.0
+	d.basinc = 1.0
+	d._zombi_adim(S.DT)
+	ok(d.zombiler[0]["durum"] == "kos", "hizli tren arkadaki zombiyi dusurur")
+
+func _t_ates_isabet() -> void:
+	var d := Dunya.new(8)
+	d.zombiler.clear()
+	var o: Dictionary = d.oyuncular[0]
+	d._zombi_ekle("kosucu", float(o["x"]) - 8.0, "cati", 0.0)
+	d.zombiler[0]["y"] = S.CATI
+	var h := d.hurda
+	d.adim(S.DT, [{"ates": true, "nisan": Vector2(-1, -0.05)}])
+	ok(d.istatistik["oldurulen"] == 1 and d.hurda == h + 1, "ates isabet eder, hurda verir")
+
+func _t_cati_saldiri() -> void:
+	var d := Dunya.new(9)
+	d.zombiler.clear()
+	var o: Dictionary = d.oyuncular[0]
+	d._zombi_ekle("iri", float(o["x"]) - 0.5, "cati", 0.0)
+	d.zombiler[0]["y"] = S.CATI
+	for i in 120:
+		d._cati_zombileri(S.DT)
+	ok(float(o["can"]) < S.OYUNCU_CAN, "catidaki zombi oyuncuya vurur")
+
+func _t_taret() -> void:
+	var d := Dunya.new(10)
+	d.zombiler.clear()
+	d.vagonlar[1]["tur"] = "taret"
+	var c := Dunya.vagon_bas(1) - S.VAGON_BOY * 0.5
+	d._zombi_ekle("kosucu", c - 5.0, "carp", 99.0)
+	d._taretler(S.DT)
+	ok(d.zombiler[0].get("olu", false), "taret yakindaki zombiyi vurur")
+
+func _t_dolum() -> void:
+	var d := Dunya.new(11)
+	d.oyuncular[0]["sarjor"] = 0
+	var m := d.mermi
+	for i in 100:
+		d.adim(S.DT, [{"dolum": i == 0}])
+	ok(d.oyuncular[0]["sarjor"] == S.SARJOR and d.mermi == m - S.SARJOR, "sarjor dolar")
+
+func _t_canlandir() -> void:
+	var d := Dunya.new(12, 2)
+	d.zombiler.clear()
+	d.oyuncular[1]["durum"] = "yerde"
+	d.oyuncular[1]["x"] = d.oyuncular[0]["x"]
+	for i in 130:
+		d.adim(S.DT, [{"etkilesim": true}, {}])
+	ok(d.oyuncular[1]["durum"] == "ayakta", "arkadas canlandirilir")
+
+func _t_zafer() -> void:
+	var d := Dunya.new(13)
+	d.ayak = S.ISTASYONLAR.size() - 1
+	d.yol = S.ISTASYONLAR[-1] - 0.5
+	for i in 60:
+		d.adim(S.DT, _bos())
+	ok(d.durum == "zafer" and d.teslim == d.yolcu_sayisi(), "son istasyonda zafer")
+
+func _t_tekme() -> void:
+	var d := Dunya.new(14)
+	d.zombiler.clear()
+	d.mermi = 0
+	d.oyuncular[0]["sarjor"] = 0
+	var o: Dictionary = d.oyuncular[0]
+	d._zombi_ekle("yuruyen", float(o["x"]) - 1.0, "cati", 0.0)
+	d.zombiler[0]["y"] = S.CATI
+	d._oyuncu(0, {"ates": true}, S.DT)
+	ok(d.zombiler[0]["durum"] == "kos", "mermisiz tekme zombiyi catidan iter")
+
+func _t_istasyonda_yenilgi() -> void:
+	var d := Dunya.new(15)
+	d.durum = "istasyon"
+	d.oyuncular[0]["durum"] = "yerde"
+	d.adim(S.DT, _bos())
+	ok(d.durum == "yenilgi", "istasyonda herkes duserse yenilgi")

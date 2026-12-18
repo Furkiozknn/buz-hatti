@@ -1,0 +1,65 @@
+extends RefCounted
+## Oyun dengesi tek yerde. Birim: metre, saniye. Tren çerçevesi: lokomotif önü x=0, vagonlar eksi x yönünde.
+
+const DT := 1.0 / 60.0
+const CATI := 3.3              # vagon çatısı yüksekliği
+const LOKO_BOY := 8.0
+const VAGON_BOY := 7.0
+const ARALIK := 0.6
+const KABIN := Vector2(-8.0, -4.5)   # kürek alanı (lokomotif arkası)
+const YOLCU_HIZ := 1.0         # oyuncu yürüme çarpanı
+const OYUNCU_HIZ := 4.2
+const OYUNCU_CAN := 100.0
+const CAN_YENILE := 4.0       # saniyede, 3 sn vurulmayınca
+const MAX_VAGON := 6
+const LOKO_CAN := 220.0
+
+# istasyonlar (toplam yol, m). Sonuncusu hedef.
+const ISTASYONLAR := [1100.0, 2350.0, 3700.0, 5200.0, 6800.0]
+const ISTASYON_ADLARI := ["Ayaz", "Çamlık", "Kurt Geçidi", "Buzul", "Son Durak"]
+
+# tren
+const BASINC_KAYIP := 0.015    # saniyede
+const KUREK_SURE := 0.7
+const KUREK_BASINC := 0.11
+const KOMUR_MAX := 40
+const ARKA_SINIR := 28        # arkada koşan en çok zombi
+const HIZ_TABAN := 3.0
+const HIZ_BASINC := 15.0
+const IVME_ART := 1.2
+const IVME_AZ := 2.2
+
+# silah
+const SARJOR := 10
+const ATES_ARA := 0.28
+const DOLUM_SURE := 1.4
+const MENZIL := 30.0
+const HASAR := 1.0
+const TARET_ARA := 0.9
+const TARET_MENZIL := 14.0
+
+# zombi türleri
+const ZOMBI := {
+	"yuruyen": {"can": 2.0, "hiz": 6.5, "vagon_dps": 2.5, "vurus": 6.0, "hurda": 1, "cati_hiz": 1.6},
+	"kosucu": {"can": 1.0, "hiz": 10.0, "vagon_dps": 2.0, "vurus": 5.0, "hurda": 1, "cati_hiz": 2.4},
+	"iri": {"can": 8.0, "hiz": 5.6, "vagon_dps": 8.0, "vurus": 14.0, "hurda": 5, "cati_hiz": 1.2},
+}
+
+# vagonlar: can, koltuk, ek kütle
+const VAGON := {
+	"yolcu": {"can": 140.0, "koltuk": 6, "kutle": 0.16, "ad": "Yolcu vagonu"},
+	"taret": {"can": 120.0, "koltuk": 2, "kutle": 0.2, "ad": "Taretli vagon"},
+	"zirh": {"can": 240.0, "koltuk": 2, "kutle": 0.26, "ad": "Zırhlı vagon"},
+}
+const YOLCU_KUTLE := 0.012
+
+# dükkân (hurda)
+const DUKKAN := {
+	"tamir": {"fiyat": 12, "ad": "Tamir: tüm tren tam can"},
+	"mermi": {"fiyat": 4, "ad": "Mermi +60"},
+	"komur": {"fiyat": 5, "ad": "Kömür +12"},
+	"ilk_yardim": {"fiyat": 6, "ad": "İlk yardım: herkes +60 can"},
+	"vagon_yolcu": {"fiyat": 18, "ad": "Yolcu vagonu (6 koltuk)"},
+	"vagon_taret": {"fiyat": 22, "ad": "Taretli vagon (kendi ateş eder)"},
+	"vagon_zirh": {"fiyat": 20, "ad": "Zırhlı vagon (çok sağlam)"},
+}

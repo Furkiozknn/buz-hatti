@@ -1,0 +1,27 @@
+; Engine configuration file.
+config_version=5
+
+[application]
+
+config/name="Buz Hattı"
+config/description="Karlı gecede trenini sürüden koru: makineyi besle, vagonları savun, yolcuları son istasyona taşı"
+run/main_scene="res://ana.tscn"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="BuzHatti"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+run/max_fps=60
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/vsync/vsync_mode=0
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.07, 0.09, 0.14, 1)
+2d/snap/snap_2d_transforms_to_pixel=false

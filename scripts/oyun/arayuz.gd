@@ -1,0 +1,371 @@
+extends CanvasLayer
+## Gösterge (basınç saati, hız, kömür, rota, sürü uyarısı), istasyon dükkânı, menüler, olay yazıları.
+
+signal secim(ad: String)
+
+const S = preload("res://scripts/sim/sabit.gd")
+const P = preload("res://scripts/oyun/palet.gd")
+
+var d
+var sahne
+var kok: Control
+var hud: Control
+var yazi_tipi: SystemFont
+var _menu: PanelContainer
+var _menu_kutu: VBoxContainer
+var _dukkan: PanelContainer
+var _dukkan_dugme := {}
+var _kalkis: Button
+var _dukkan_bilgi: Label
+var _banner: Label
+var _banner_alt: Label
+var _banner_t := 0.0
+var ipucu_t := 0.0
+var _secili := 0
+var _dugmeler: Array = []
+
+func _ready() -> void:
+	layer = 10
+	yazi_tipi = SystemFont.new()
+	yazi_tipi.font_names = PackedStringArray(["Segoe UI", "Arial", "DejaVu Sans"])
+	yazi_tipi.font_weight = 700
+	kok = Control.new()
+	kok.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	kok.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(kok)
+	hud = Control.new()
+	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.draw.connect(_hud_ciz)
+	kok.add_child(hud)
+	_banner = _etiket("", 46, P.YAZI)
+	_banner.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	_banner.offset_top = 150
+	_banner.offset_bottom = 210
+	_banner.add_theme_constant_override("outline_size", 10)
+	_banner.add_theme_color_override("font_outline_color", Color(0.02, 0.03, 0.06, 0.9))
+	kok.add_child(_banner)
+	_banner_alt = _etiket("", 22, P.YAZI)
+	_banner_alt.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	_banner_alt.offset_top = 210
+	_banner_alt.offset_bottom = 244
+	_banner_alt.add_theme_constant_override("outline_size", 7)
+	_banner_alt.add_theme_color_override("font_outline_color", Color(0.02, 0.03, 0.06, 0.9))
+	kok.add_child(_banner_alt)
+	_dukkan_kur()
+	_menu = PanelContainer.new()
+	_menu.add_theme_stylebox_override("panel", _kutu_stil(P.PANEL, P.FENER))
+	_menu.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	kok.add_child(_menu)
+	_menu_kutu = VBoxContainer.new()
+	_menu_kutu.add_theme_constant_override("separation", 10)
+	_menu.add_child(_menu_kutu)
+	_menu.visible = false
+
+func _etiket(metin: String, boy: int, renk: Color) -> Label:
+	var e := Label.new()
+	e.text = metin
+	e.add_theme_font_override("font", yazi_tipi)
+	e.add_theme_font_size_override("font_size", boy)
+	e.add_theme_color_override("font_color", renk)
+	e.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	e.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return e
+
+func _kutu_stil(arka: Color, kenar: Color) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = arka
+	s.border_color = kenar
+	s.set_border_width_all(2)
+	s.set_corner_radius_all(10)
+	s.content_margin_left = 24
+	s.content_margin_right = 24
+	s.content_margin_top = 18
+	s.content_margin_bottom = 18
+	return s
+
+func _dugme(metin: String) -> Button:
+	var b := Button.new()
+	b.text = metin
+	b.add_theme_font_override("font", yazi_tipi)
+	b.add_theme_font_size_override("font_size", 22)
+	b.custom_minimum_size = Vector2(420, 46)
+	b.focus_mode = Control.FOCUS_NONE
+	for durum in ["normal", "hover", "pressed", "disabled"]:
+		var s := StyleBoxFlat.new()
+		s.set_corner_radius_all(8)
+		s.content_margin_left = 12
+		s.content_margin_right = 12
+		match durum:
+			"normal": s.bg_color = Color("#1e2a40")
+			"hover": s.bg_color = Color("#2c3d5c")
+			"pressed": s.bg_color = P.FENER.darkened(0.25)
+			"disabled": s.bg_color = Color("#151c2a")
+		b.add_theme_stylebox_override(durum, s)
+	b.add_theme_color_override("font_color", P.YAZI)
+	b.add_theme_color_override("font_disabled_color", Color(P.SOLUK, 0.5))
+	b.add_theme_color_override("font_hover_color", P.FENER)
+	return b
+
+# --- menüler ---
+func menu_goster(baslik: String, alt: String, secenekler: Array, baslik_renk: Color = P.FENER) -> void:
+	for c in _menu_kutu.get_children():
+		_menu_kutu.remove_child(c)
+		c.queue_free()
+	_dugmeler.clear()
+	var b := _etiket(baslik, 52, baslik_renk)
+	b.add_theme_constant_override("outline_size", 8)
+	b.add_theme_color_override("font_outline_color", P.TREN_KOYU)
+	_menu_kutu.add_child(b)
+	if alt != "":
+		var a := _etiket(alt, 19, P.SOLUK)
+		a.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		a.custom_minimum_size = Vector2(560, 0)
+		_menu_kutu.add_child(a)
+	for s in secenekler:
+		var dg := _dugme(s[0])
+		var ad: String = s[1]
+		dg.pressed.connect(func(): secim.emit(ad))
+		dg.mouse_entered.connect(func(): _secili = _dugmeler.find(dg); _vurgula())
+		_menu_kutu.add_child(dg)
+		_dugmeler.append(dg)
+	_secili = 0
+	_vurgula()
+	_menu.visible = true
+	_ortala()
+	_ortala.call_deferred()
+
+func _ortala() -> void:
+	_menu.reset_size()
+	_menu.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+
+func menu_gizle() -> void:
+	_menu.visible = false
+
+func menu_acik() -> bool:
+	return _menu.visible
+
+func _vurgula() -> void:
+	for i in _dugmeler.size():
+		var b: Button = _dugmeler[i]
+		b.add_theme_color_override("font_color", P.FENER if i == _secili else P.YAZI)
+
+## Klavyeyle menü gezme: yukarı/aşağı + Enter.
+func menu_tus(k: Key) -> void:
+	if not _menu.visible or _dugmeler.is_empty():
+		return
+	if k == KEY_UP or k == KEY_W:
+		_secili = (_secili - 1 + _dugmeler.size()) % _dugmeler.size()
+	elif k == KEY_DOWN or k == KEY_S:
+		_secili = (_secili + 1) % _dugmeler.size()
+	elif k == KEY_ENTER or k == KEY_SPACE or k == KEY_KP_ENTER:
+		(_dugmeler[_secili] as Button).pressed.emit()
+	_vurgula()
+
+# --- dükkân ---
+const DUKKAN_SIRA := ["tamir", "mermi", "komur", "ilk_yardim", "vagon_yolcu", "vagon_taret", "vagon_zirh"]
+
+func _dukkan_kur() -> void:
+	_dukkan = PanelContainer.new()
+	_dukkan.add_theme_stylebox_override("panel", _kutu_stil(P.PANEL, P.FENER))
+	_dukkan.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	_dukkan.offset_left = -500
+	_dukkan.offset_right = -20
+	_dukkan.offset_top = -200
+	_dukkan.offset_bottom = 260
+	kok.add_child(_dukkan)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	_dukkan.add_child(v)
+	var bas := _etiket("İSTASYON", 30, P.FENER)
+	v.add_child(bas)
+	_dukkan_bilgi = _etiket("", 17, P.SOLUK)
+	_dukkan_bilgi.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(_dukkan_bilgi)
+	for i in DUKKAN_SIRA.size():
+		var ne: String = DUKKAN_SIRA[i]
+		var b := _dugme("")
+		b.custom_minimum_size = Vector2(430, 38)
+		b.add_theme_font_size_override("font_size", 18)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.pressed.connect(func(): secim.emit("satin:" + ne))
+		v.add_child(b)
+		_dukkan_dugme[ne] = b
+	_kalkis = _dugme("Boşluk: Yola çık")
+	_kalkis.custom_minimum_size = Vector2(430, 46)
+	_kalkis.pressed.connect(func(): secim.emit("kalkis"))
+	v.add_child(_kalkis)
+	_dukkan.visible = false
+
+func _dukkan_guncelle() -> void:
+	var acik: bool = d != null and d.durum == "istasyon" and not _menu.visible
+	_dukkan.visible = acik
+	if not acik:
+		return
+	_dukkan.get_child(0).get_child(0).text = S.ISTASYON_ADLARI[d.ayak] + " istasyonu"
+	_dukkan_bilgi.text = "Hurda: %d  ·  Yolcu %d/%d  ·  Kömür %d/%d" % [d.hurda, d.yolcu_sayisi(), d.koltuk(), d.komur, S.KOMUR_MAX]
+	for i in DUKKAN_SIRA.size():
+		var ne: String = DUKKAN_SIRA[i]
+		var b: Button = _dukkan_dugme[ne]
+		var f: int = S.DUKKAN[ne]["fiyat"]
+		b.text = "%d  %s  —  %d hurda" % [i + 1, S.DUKKAN[ne]["ad"], f]
+		var olmaz: bool = d.hurda < f
+		if ne.begins_with("vagon_") and d.vagonlar.size() >= S.MAX_VAGON:
+			olmaz = true
+		if ne == "komur" and d.komur >= S.KOMUR_MAX:
+			olmaz = true
+		b.disabled = olmaz
+	if d.cati_temiz():
+		_kalkis.text = "Boşluk: Yola çık (sonraki: %s)" % S.ISTASYON_ADLARI[mini(d.ayak + 1, S.ISTASYONLAR.size() - 1)]
+		_kalkis.disabled = false
+	else:
+		_kalkis.text = "Önce çatıdaki zombileri temizle"
+		_kalkis.disabled = true
+
+# --- olay yazısı ---
+func olay(metin: String, alt: String = "", renk: Color = P.YAZI, sure: float = 2.2) -> void:
+	_banner.text = metin
+	_banner_alt.text = alt
+	_banner.add_theme_color_override("font_color", renk)
+	_banner_t = sure
+
+func _process(delta: float) -> void:
+	_banner_t -= delta
+	var a := clampf(_banner_t / 0.4, 0.0, 1.0)
+	_banner.modulate.a = a
+	_banner_alt.modulate.a = a
+	ipucu_t = maxf(0.0, ipucu_t - delta)
+	_dukkan_guncelle()
+	var sag := -520.0 if _dukkan.visible else 0.0
+	_banner.offset_right = sag
+	_banner_alt.offset_right = sag
+	hud.queue_redraw()
+
+# --- gösterge ---
+func _yaz(p: Vector2, metin: String, boy: int, renk: Color, hiza := HORIZONTAL_ALIGNMENT_LEFT, gen := -1.0) -> void:
+	hud.draw_string_outline(yazi_tipi, p, metin, hiza, gen, boy, 5, Color(0.02, 0.03, 0.06, 0.85))
+	hud.draw_string(yazi_tipi, p, metin, hiza, gen, boy, renk)
+
+func _panel(r: Rect2) -> void:
+	hud.draw_rect(r, P.PANEL)
+	hud.draw_rect(r, Color(P.FENER, 0.35), false, 1.5)
+
+func _hud_ciz() -> void:
+	if d == null or not hud_acik:
+		return
+	var ek := hud.size
+	# sol üst: basınç saati
+	_panel(Rect2(14, 14, 300, 118))
+	var c := Vector2(76, 82)
+	hud.draw_arc(c, 46, PI * 0.8, PI * 2.2, 32, Color(1, 1, 1, 0.15), 8)
+	var bas: float = d.basinc
+	var renk: Color = P.KOTU if bas < 0.3 else (P.FENER if bas < 0.6 else P.IYI)
+	hud.draw_arc(c, 46, PI * 0.8, PI * 0.8 + PI * 1.4 * bas, 32, renk, 8)
+	var ib := PI * 0.8 + PI * 1.4 * bas
+	hud.draw_line(c, c + Vector2(cos(ib), sin(ib)) * 38, P.YAZI, 3)
+	hud.draw_circle(c, 5, P.YAZI)
+	_yaz(Vector2(40, 124), "BASINÇ", 14, P.SOLUK, HORIZONTAL_ALIGNMENT_CENTER, 72)
+	_yaz(Vector2(140, 52), "%d km/sa" % int(d.hiz * 3.6), 26, P.YAZI)
+	var kr: float = float(d.komur) / S.KOMUR_MAX
+	_yaz(Vector2(140, 82), "Kömür %d" % d.komur, 18, P.KOTU if d.komur < 5 else P.YAZI)
+	hud.draw_rect(Rect2(140, 90, 160, 8), Color(0, 0, 0, 0.5))
+	hud.draw_rect(Rect2(140, 90, 160 * kr, 8), P.FENER)
+	_yaz(Vector2(140, 120), "Yük %.2f" % d.kutle(), 15, P.SOLUK)
+	# sürü uyarısı
+	var arkada := 0
+	var yetisen := 0
+	var yapisan := 0
+	var a: float = d.arka()
+	for z in d.zombiler:
+		match z["durum"]:
+			"kos":
+				if float(z["x"]) > a - 45.0:
+					arkada += 1
+					if float(z["v"]) > d.hiz:
+						yetisen += 1
+			"carp":
+				yapisan += 1
+	if arkada + yapisan > 0 and d.durum == "yol":
+		var metin := ""
+		var r2 := P.IYI
+		if yapisan > 0:
+			metin = "Son vagona %d zombi yapıştı!" % yapisan
+			r2 = P.KOTU
+		elif yetisen > 0:
+			metin = "Sürü yetişiyor (%d)  —  basıncı artır" % yetisen
+			r2 = P.FENER
+		else:
+			metin = "Sürü geride kalıyor (%d)" % arkada
+		_yaz(Vector2(18, 160), metin, 19, r2)
+	# üst orta: rota
+	var rw := minf(520.0, ek.x - 760.0)
+	if rw > 200.0:
+		var rx := (ek.x - rw) * 0.5
+		_panel(Rect2(rx - 16, 14, rw + 32, 64))
+		hud.draw_line(Vector2(rx, 44), Vector2(rx + rw, 44), Color(1, 1, 1, 0.3), 4)
+		var son: float = S.ISTASYONLAR[-1]
+		hud.draw_line(Vector2(rx, 44), Vector2(rx + rw * clampf(d.yol / son, 0, 1), 44), P.FENER, 4)
+		for k in S.ISTASYONLAR.size():
+			var sx: float = rx + rw * float(S.ISTASYONLAR[k]) / son
+			hud.draw_circle(Vector2(sx, 44), 6, P.FENER if k < d.ayak or (k == d.ayak and d.durum != "yol") else P.SOLUK)
+		var tx: float = rx + rw * clampf(d.yol / son, 0, 1)
+		hud.draw_rect(Rect2(tx - 7, 36, 14, 10), P.TREN)
+		var kalan: float = d.istasyona_kalan()
+		var hedef: String = S.ISTASYON_ADLARI[mini(d.ayak, S.ISTASYONLAR.size() - 1)]
+		_yaz(Vector2(rx, 70), "%s: %d m" % [hedef, int(kalan)] if d.durum == "yol" else hedef, 17, P.YAZI, HORIZONTAL_ALIGNMENT_CENTER, rw)
+	# sağ üst
+	_panel(Rect2(ek.x - 234, 14, 220, 96))
+	_yaz(Vector2(ek.x - 220, 42), "Hurda  %d" % d.hurda, 20, P.YAZI)
+	_yaz(Vector2(ek.x - 220, 70), "Mermi  %d" % d.mermi, 20, P.KOTU if d.mermi < 15 else P.YAZI)
+	_yaz(Vector2(ek.x - 220, 98), "Yolcu  %d / %d" % [d.yolcu_sayisi(), d.koltuk()], 20, P.PENCERE)
+	# oyuncular
+	for i in d.oyuncular.size():
+		var o: Dictionary = d.oyuncular[i]
+		var px := 14.0 if i == 0 else ek.x - 274.0
+		var py := ek.y - 62.0
+		_panel(Rect2(px, py, 260, 48))
+		var pr: Color = P.OYUNCU[i % 2]
+		_yaz(Vector2(px + 10, py + 22), "%dP" % (i + 1), 16, pr)
+		var can: float = float(o["can"]) / S.OYUNCU_CAN
+		hud.draw_rect(Rect2(px + 44, py + 10, 200, 10), Color(0, 0, 0, 0.5))
+		hud.draw_rect(Rect2(px + 44, py + 10, 200 * can, 10), P.IYI if can > 0.4 else P.KOTU)
+		for m in S.SARJOR:
+			var dolu: bool = m < int(o["sarjor"])
+			hud.draw_rect(Rect2(px + 44 + m * 20, py + 28, 14, 10), P.FENER if dolu else Color(1, 1, 1, 0.15))
+		if float(o["dolum_t"]) > 0.0:
+			_yaz(Vector2(px + 44, py + 44), "dolduruluyor", 13, P.SOLUK)
+		if o["durum"] == "yerde":
+			_yaz(Vector2(px + 44, py + 44), "YERDE — arkadaşın canlandırsın", 13, P.KOTU)
+		# bağlamsal ipucu
+		if o["durum"] == "ayakta" and sahne != null:
+			var tur: String = d.etkilesim_turu(i)
+			var tus := "E" if i == 0 else "Sağ Shift"
+			var metin := ""
+			match tur:
+				"kurek":
+					metin = "%s basılı: kürek at (kömür harcar, basınç artar)" % tus
+				"ayir":
+					metin = "%s basılı: son vagonu ayır (yolcular öne geçer)" % tus
+				"tamir":
+					metin = "%s basılı: tamir (1 hurda)" % tus
+				"canlandir":
+					metin = "%s basılı: arkadaşını kaldır" % tus
+			if metin != "":
+				var p: Vector2 = sahne.ekran(float(o["x"]), S.CATI + 2.6)
+				_yaz(p + Vector2(-200, 0), metin, 16, P.YAZI, HORIZONTAL_ALIGNMENT_CENTER, 400)
+				if float(o["is_t"]) > 0.0:
+					var sure := S.KUREK_SURE if tur == "kurek" else (1.0 if tur == "ayir" else (2.0 if tur == "canlandir" else 0.5))
+					hud.draw_arc(p + Vector2(0, 14), 9, -PI * 0.5, -PI * 0.5 + TAU * float(o["is_t"]) / sure, 20, P.FENER, 3)
+	# kabin ipucu: basınç düşükse
+	if d.durum == "yol" and d.basinc < 0.35 and sahne != null and fmod(d.zaman, 1.0) < 0.6:
+		var kp: Vector2 = sahne.ekran(-6.2, S.CATI + 4.2)
+		_yaz(kp + Vector2(-120, 0), "basınç düşük: kabinde kürek", 16, P.FENER, HORIZONTAL_ALIGNMENT_CENTER, 240)
+	# ilk ipuçları
+	if ipucu_t > 0.0:
+		var satirlar: Array = ipucu_satirlari
+		var y0 := 290.0
+		for j in satirlar.size():
+			_yaz(Vector2(0, y0 + j * 26.0), satirlar[j], 19, P.YAZI, HORIZONTAL_ALIGNMENT_CENTER, ek.x)
+
+var hud_acik := false
+var ipucu_satirlari: Array = []
