@@ -3,8 +3,8 @@
 Godot 4.7.2, 2B yan görünüş, Compatibility. Karlı gecede tren savunması. Görsel ve ses kodla üretilir.
 
 - **Tamamlanma (tahmin):** %75. Oynanabilir prototip; elle (insan) oynanmadı, botlarla ve otomatik turla doğrulandı.
-- **Sürüm önerisi:** 0.1.0. README notu (README ana oturumda): "Treni besle, vagonları savun; tek kişi ya da aynı klavyede iki kişi."
-- **Son yedek:** `_yedek\gece-vagonu_20261219-021139_afis-duzeltme.zip`. Kalan: insan testi.
+- **Sürüm önerisi:** 0.1.1 (yayında 0.1.0). Not: "İki oyuncunun ipuçları üst üste binmiyor; YERDE yazısı panele sığıyor."
+- **Son yedek:** `_yedek\gece-vagonu_20261219-041201_v0-1-1-arayuz.zip`. Kalan: insan testi.
 - **Yayın görselleri:** `yayin-gorsel\` (ekran-1..4, afis, kapak, ikon; `-- --oto=yayin` ile üretilir).
 
 ## Çalıştırma

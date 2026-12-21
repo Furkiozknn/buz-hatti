@@ -93,6 +93,17 @@ func _ekran() -> void:
 	get_window().size = Vector2i(960, 540)
 	await _bekle(2.0)
 	await _goruntu("07_960x540")
+	# yan yana iki ipucu ve "yerde" yazısı (960x540)
+	var oy: Array = ana.dunya.oyuncular
+	oy[0]["x"] = -7.0
+	oy[1]["x"] = -5.6
+	await _bekle(0.05)
+	await _goruntu("07b_ipucu_iki")
+	oy[1]["durum"] = "yerde"
+	oy[0]["x"] = float(oy[1]["x"]) - 0.6
+	await _bekle(0.05)
+	await _goruntu("07c_yerde")
+	oy[1]["durum"] = "ayakta"
 	get_window().size = Vector2i(1280, 720)
 	await _bekle(1.0)
 	ana.dunya.loko_can = 0.0

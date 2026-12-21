@@ -59,6 +59,7 @@ Prototip. İçerik az: tek zombi seti, tek hat, üç vagon türü. Oyun kolu des
 ## Sürüm
 
 - `v0.1.0`: ilk oynanabilir prototip ve tarayıcı (web) sürümü.
+- `v0.1.1`: iki oyuncunun ipuçları artık üst üste binmiyor; "YERDE" yazısı küçük pencerede panele sığıyor.
 
 ## Lisans
 

@@ -319,11 +319,12 @@ func _hud_ciz() -> void:
 	_yaz(Vector2(ek.x - 220, 70), "Mermi  %d" % d.mermi, 20, P.KOTU if d.mermi < 15 else P.YAZI)
 	_yaz(Vector2(ek.x - 220, 98), "Yolcu  %d / %d" % [d.yolcu_sayisi(), d.koltuk()], 20, P.PENCERE)
 	# oyuncular
+	var onceki_ipucu := Vector2(-9999, -9999)
 	for i in d.oyuncular.size():
 		var o: Dictionary = d.oyuncular[i]
 		var px := 14.0 if i == 0 else ek.x - 274.0
-		var py := ek.y - 62.0
-		_panel(Rect2(px, py, 260, 48))
+		var py := ek.y - 72.0
+		_panel(Rect2(px, py, 260, 58))
 		var pr: Color = P.OYUNCU[i % 2]
 		_yaz(Vector2(px + 10, py + 22), "%dP" % (i + 1), 16, pr)
 		var can: float = float(o["can"]) / S.OYUNCU_CAN
@@ -333,9 +334,9 @@ func _hud_ciz() -> void:
 			var dolu: bool = m < int(o["sarjor"])
 			hud.draw_rect(Rect2(px + 44 + m * 20, py + 28, 14, 10), P.FENER if dolu else Color(1, 1, 1, 0.15))
 		if float(o["dolum_t"]) > 0.0:
-			_yaz(Vector2(px + 44, py + 44), "dolduruluyor", 13, P.SOLUK)
+			_yaz(Vector2(px + 44, py + 53), "dolduruluyor", 13, P.SOLUK)
 		if o["durum"] == "yerde":
-			_yaz(Vector2(px + 44, py + 44), "YERDE — arkadaşın canlandırsın", 13, P.KOTU)
+			_yaz(Vector2(px + 44, py + 53), "YERDE: arkadaşın kaldırsın", 13, P.KOTU, HORIZONTAL_ALIGNMENT_LEFT, 206)
 		# bağlamsal ipucu
 		if o["durum"] == "ayakta" and sahne != null:
 			var tur: String = d.etkilesim_turu(i)
@@ -352,6 +353,13 @@ func _hud_ciz() -> void:
 					metin = "%s basılı: arkadaşını kaldır" % tus
 			if metin != "":
 				var p: Vector2 = sahne.ekran(float(o["x"]), S.CATI + 2.6)
+				# iki oyuncu yakınsa ikinci ipucu bir satır yukarı çıkar; ekran dışına taşmaz
+				if absf(p.x - onceki_ipucu.x) < 420.0 and absf(p.y - onceki_ipucu.y) < 30.0:
+					p.y = onceki_ipucu.y - 30.0
+				p.x = clampf(p.x, 210.0, ek.x - 210.0)
+				onceki_ipucu = p
+				var mg: float = yazi_tipi.get_string_size(metin, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 20.0
+				_panel(Rect2(p + Vector2(-mg * 0.5, -19), Vector2(mg, 26)))
 				_yaz(p + Vector2(-200, 0), metin, 16, P.YAZI, HORIZONTAL_ALIGNMENT_CENTER, 400)
 				if float(o["is_t"]) > 0.0:
 					var sure := S.KUREK_SURE if tur == "kurek" else (1.0 if tur == "ayir" else (2.0 if tur == "canlandir" else 0.5))
