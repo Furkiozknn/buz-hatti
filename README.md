@@ -47,7 +47,7 @@ Testler: `godot --headless --path . --script res://tests/test_cekirdek.gd`
 - `scripts/sim/`: oyun kuralları (görüntüden bağımsız, testlenebilir)
 - `scripts/oyun/`: sahne çizimi, arayüz, girdi, ses, renk paleti
 - `tests/`: çekirdek testleri ve oyuncu profili benzetimi
-- `DURUM.md`: durum, `DEGERLENDIRME.md`: oyuncu profilleriyle değerlendirme, `REKABET.md`: rakip incelemesi
+- `DURUM.md`: durum
 
 Görseller ve sesler kodla üretilir; hazır görsel ya da ses dosyası yoktur.
 
