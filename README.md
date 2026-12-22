@@ -60,13 +60,14 @@ Görseller ve ses efektleri kodla üretilir; tek hazır varlık müziktir.
 ## Bilinen eksikler
 
 Prototip. İçerik az: tek zombi seti, üç vagon türü. Gerçek oyun koluyla denenmedi.
-İlk açılışta yaklaşık 40 MB indirilir. Gerçek oyuncuyla, sesle ve telefonda denenmedi.
+İlk açılışta yaklaşık 40 MB indirilir. Gerçek oyuncuyla, sesle denenmedi. Telefonda ekran tuşları var; yalnız telefon benzetiminde denendi.
 
 ## Sürüm
 
 - `v0.1.0`: ilk oynanabilir prototip ve tarayıcı (web) sürümü.
 - `v0.1.1`: iki oyuncunun ipuçları artık üst üste binmiyor; "YERDE" yazısı küçük pencerede panele sığıyor.
 - `v0.2.0`: tüneller ve eğilme, istasyonda hat seçimi (4 hat), oyun kolu, müzik.
+- `v0.3.0`: telefon ve tablette ekran tuşları (yön çubuğu, düğmeler, duraklatma).
 
 ## Lisans
 

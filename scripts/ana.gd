@@ -16,6 +16,7 @@ var sahne
 var arayuz
 var ses
 var durum := "menu"            # menu | oyun | duraklat | sonuc | yardim
+var dokun: CanvasLayer        # telefon tuşları
 var oyuncu_sayisi := 1
 var fare_aktif := true
 var botlar: Array = []          # otomatik oynatma için (oto.gd doldurur)
@@ -34,6 +35,12 @@ func _ready() -> void:
 	add_child(arayuz)
 	arayuz.sahne = sahne
 	arayuz.secim.connect(_secim)
+	dokun = preload("res://scripts/oyun/dokunmatik.gd").new()
+	dokun.duzen = _dokun_duzen
+	dokun.durak_yeri = Vector2(0.76, 0.0)
+	dokun.cubuk = [KEY_A, KEY_D, 0, 0]
+	dokun.fare_gecir = false
+	add_child(dokun)
 	ses = Ses.new()
 	add_child(ses)
 	ses.acik = ayar["ses"]
@@ -148,6 +155,13 @@ func _secim(ad: String) -> void:
 			ana_menu()
 		"cikis":
 			get_tree().quit()
+
+## Telefonda ekranda görünecek tuşlar. İstasyonda dükkân dokunarak kullanılır, tuşlar kalkar.
+func _dokun_duzen() -> Array:
+	if durum != "oyun" or arayuz.menu_acik() or dunya.durum == "istasyon" or has_node("Oto"):
+		return []
+	fare_aktif = false             # ateş otomatik nişanla
+	return [{"ad": "Ateş", "tus": KEY_J}, {"ad": "Kürek", "tus": KEY_E}, {"ad": "Eğil", "tus": KEY_S}, {"ad": "Doldur", "tus": KEY_R}]
 
 func _unhandled_input(e: InputEvent) -> void:
 	Girdi.olay(e)
