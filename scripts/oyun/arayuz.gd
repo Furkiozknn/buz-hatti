@@ -416,7 +416,7 @@ func _hud_ciz() -> void:
 					var sure := S.KUREK_SURE if tur == "kurek" else (1.0 if tur == "ayir" else (2.0 if tur == "canlandir" else 0.5))
 					hud.draw_arc(p + Vector2(0, 14), 9, -PI * 0.5, -PI * 0.5 + TAU * float(o["is_t"]) / sure, 20, P.FENER, 3)
 	# kabin ipucu: basınç düşükse
-	if d.durum == "yol" and d.basinc < 0.35 and sahne != null and fmod(d.zaman, 1.0) < 0.6:
+	if d.durum == "yol" and d.basinc < 0.35 and ipucu_t <= 0.0 and sahne != null and fmod(d.zaman, 1.0) < 0.6:
 		var kp: Vector2 = sahne.ekran(-6.2, S.CATI + 4.2)
 		_yaz(kp + Vector2(-120, 0), "basınç düşük: kabinde kürek", 16, P.FENER, HORIZONTAL_ALIGNMENT_CENTER, 240)
 	# ilk ipuçları

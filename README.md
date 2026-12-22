@@ -74,6 +74,7 @@ Prototip. İçerik az: tek zombi seti, üç vagon türü. Gerçek oyun koluyla d
 - `v0.4.1`: itch.io tam ekran düğmesi sağ alttaki ses ve paylaş düğmelerini örtmüyor.
 - `v0.4.2`: telefonda düğmeler trenin altında tek sırada; telefonda dokunmatik anlatım ve yerleşim, İngilizce arayüzde kalan Türkçeler, ses düzeyi dengesi.
 - `v0.5.0`: oynadıkça açılan üç yeni lokomotif: Rüzgâr (toplam 6 km yol), Kale (150 zombi) ve Şimşek (ilk varış); her birinin iyi ve zayıf yanı var.
+- `v0.5.1`: tablette akıcılık: bütün sahne tek çizimde toplanıyor. Başlangıç anlatımı basınç uyarısıyla çakışmaz, menüdeki tren seçili lokomotifi gösterir. Yavaş aygıtta çözünürlük kendiliğinden iner (Görüntü: Otomatik / Net / Hafif). Dik tutunca uyarı oyunu durdurur ve oyuna girmeyi engellemez, Android geri tuşu duraklatır, menüde sürüm yazar.
 
 ## Lisans
 

@@ -68,7 +68,7 @@ func _ready() -> void:
 
 ## Menü arkasında akan tren (oyun simülasyonu, oyuncusuz bot).
 func _vitrin() -> void:
-	dunya = Dunya.new(3, 1)
+	dunya = Dunya.new(3, 1, kayit["loko"])
 	dunya.oyuncular[0]["x"] = -6.0
 	botlar = [Bot.new(0, "vitrin")]
 	sahne.kur(dunya)
@@ -161,6 +161,7 @@ func _secim(ad: String) -> void:
 			var acik := _acik_lokolar()
 			kayit["loko"] = acik[(acik.find(kayit["loko"]) + 1) % acik.size()]
 			_kaydet()
+			_vitrin()
 			ana_menu()
 			arayuz.menu_sec(2)
 		"tekrar":
