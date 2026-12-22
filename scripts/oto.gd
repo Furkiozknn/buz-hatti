@@ -54,6 +54,8 @@ func _calis() -> void:
 			await _ekran()
 		"perf":
 			await _perf()
+		"loko":
+			await _lokolar()
 		"yayin":
 			await _yayin()
 	print("OTO: bitti")
@@ -109,6 +111,34 @@ func _ekran() -> void:
 	ana.dunya.loko_can = 0.0
 	await _bekle(1.0)
 	await _goruntu("08_sonuc")
+
+## Lokomotif açılımı: menü, dört görünüş, yeni lokomotif sonucu.
+func _lokolar() -> void:
+	ana.kayit.merge({"top_yol": 2300.0, "top_oldurulen": 0, "zafer": 0, "loko": "kizil"}, true)
+	ana.ana_menu()
+	await _bekle(0.5)
+	await _goruntu("loko_menu_kilitli")
+	ana.kayit.merge({"top_yol": 9000.0, "top_oldurulen": 149, "zafer": 1}, true)
+	for ad in S.LOKO_SIRA:
+		if ad == "kale":
+			continue
+		ana.kayit["loko"] = ad
+		_oyun(1)
+		await _bekle(4.0)
+		await _goruntu("loko_" + ad)
+	ana.kayit["loko"] = "kale"
+	_oyun(1)
+	await _bekle(4.0)
+	await _goruntu("loko_kale")
+	ana.dunya.istatistik["oldurulen"] = 9
+	ana.dunya.loko_can = 0.0
+	await _bekle(1.0)
+	await _goruntu("loko_sonuc")
+	ana._secim("menu")
+	await _bekle(0.5)
+	ana._secim("loko")
+	await _bekle(0.5)
+	await _goruntu("loko_menu")
 
 func _perf() -> void:
 	_oyun(1, "yayinci", 7)

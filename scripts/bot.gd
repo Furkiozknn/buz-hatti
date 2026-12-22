@@ -120,7 +120,7 @@ func _gerekli(d, ne: String) -> bool:
 		"mermi":
 			return d.mermi < 180
 		"tamir":
-			var eksik: float = S.LOKO_CAN - d.loko_can
+			var eksik: float = d.loko_can_max - d.loko_can
 			for v in d.vagonlar:
 				eksik += float(v["can_max"]) - float(v["can"])
 			return eksik > 60.0

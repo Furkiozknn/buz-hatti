@@ -418,22 +418,31 @@ func _tren() -> void:
 	_tekerler(ar + 1.0, -0.6, dy)
 	var k1 := E(ar, S.CATI + dy)
 	var k2 := E(-4.5, 0.9 + dy)
-	draw_rect(Rect2(k1, k2 - k1), P.TREN)                       # kabin
+	draw_rect(Rect2(k1, k2 - k1), P.LOKO[d.loko][0])            # kabin
 	draw_rect(Rect2(E(ar - 0.2, S.CATI + 0.3 + dy), Vector2((3.9) * olcek, 0.3 * olcek)), P.TREN_SIYAH)
 	var ates: float = 0.55 + 0.45 * d.basinc
 	draw_rect(Rect2(E(-7.2, 2.7 + dy), Vector2(1.6 * olcek, 1.0 * olcek)), P.PENCERE.lerp(P.FENER, 0.5) * Color(ates, ates, ates, 1))
 	var b1 := E(-4.5, 2.9 + dy)
 	var b2 := E(-0.4, 1.0 + dy)
 	draw_rect(Rect2(b1, b2 - b1), P.TREN_SIYAH)                 # kazan
-	draw_rect(Rect2(b1 + Vector2(0, olcek * 0.3), Vector2(b2.x - b1.x, olcek * 0.25)), P.TREN)
+	draw_rect(Rect2(b1 + Vector2(0, olcek * 0.3), Vector2(b2.x - b1.x, olcek * 0.25)), P.LOKO[d.loko][1])
 	draw_rect(Rect2(E(-1.6, 4.4 + dy), Vector2(0.8 * olcek, 1.5 * olcek)), P.TREN_SIYAH)   # baca
 	draw_rect(Rect2(E(-1.8, 4.6 + dy), Vector2(1.2 * olcek, 0.3 * olcek)), P.TREN_KOYU)
 	draw_circle(E(-3.0, 3.0 + dy), olcek * 0.45, P.TREN_KOYU)                              # dom
+	match d.loko:
+		"ruzgar":   # sivri burun
+			draw_colored_polygon(PackedVector2Array([E(-0.4, 2.9 + dy), E(0.7, 1.9 + dy), E(-0.4, 1.0 + dy)]), P.LOKO[d.loko][0])
+		"kale":     # perçinli çelik levha
+			draw_rect(Rect2(E(-4.3, 2.3 + dy), Vector2(3.8 * olcek, 1.2 * olcek)), P.LOKO[d.loko][0].darkened(0.25))
+			for n in 5:
+				draw_circle(E(-4.0 + n * 0.8, 2.05 + dy), olcek * 0.08, P.LOKO[d.loko][1])
+		"simsek":   # kabinde yıldırım
+			draw_colored_polygon(PackedVector2Array([E(-5.1, 2.7 + dy), E(-5.5, 1.8 + dy), E(-5.15, 1.8 + dy), E(-5.4, 1.1 + dy), E(-4.7, 2.0 + dy), E(-5.05, 2.0 + dy), E(-4.8, 2.7 + dy)]), P.PENCERE)
 	draw_colored_polygon(PackedVector2Array([E(-0.4, 1.0 + dy), E(0.6, 0.2 + dy), E(-0.4, 0.2 + dy)]), P.METAL)  # mahmuz
 	draw_circle(E(-0.2, 2.5 + dy), olcek * 0.32, P.FENER)                                 # far
 	# yürüme yolu korkuluğu
 	draw_line(E(-4.5, S.CATI + dy), E(-0.6, S.CATI + dy), P.METAL, 2.0)
-	_can_cubugu(-S.LOKO_BOY, 0.0, d.loko_can / S.LOKO_CAN, dy)
+	_can_cubugu(-S.LOKO_BOY, 0.0, d.loko_can / d.loko_can_max, dy)
 
 func _tekerler(bas: float, son: float, dy: float) -> void:
 	var r := 0.48

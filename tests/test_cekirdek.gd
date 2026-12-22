@@ -28,6 +28,7 @@ func _init() -> void:
 	_t_tunel()
 	_t_tunel_supurur()
 	_t_hat()
+	_t_loko()
 	print("SONUC: %d gecti, %d kaldi" % [gecen, kalan])
 	quit(0 if kalan == 0 else 1)
 
@@ -254,3 +255,15 @@ func _t_hat() -> void:
 	for i in 60:
 		d.adim(S.DT, _bos())
 	ok(d.durum == "istasyon" and d.hurda >= h + 14, "zor hattin odulu gelir")
+
+func _t_loko() -> void:
+	for ad in S.LOKO_SIRA:
+		var d := Dunya.new(5, 1, ad)
+		ok(d.loko_can == S.LOKO[ad]["can"] and d.vagonlar[1]["tur"] == S.LOKO[ad]["ikinci"], "lokomotif kurulur: " + ad)
+		d.durum = "istasyon"
+		d.hurda = 50
+		d.loko_can = 10.0
+		d.satin_al("tamir")
+		ok(d.loko_can == S.LOKO[ad]["can"], "tamir kendi canina doldurur: " + ad)
+	ok(Dunya.new(5, 1, "ruzgar").kutle() < Dunya.new(5).kutle() and Dunya.new(5, 1, "kale").kutle() > Dunya.new(5).kutle(), "agirliklar farkli")
+	ok(Dunya.new(5, 1, "yok").loko == "kizil", "bilinmeyen lokomotif varsayilana doner")

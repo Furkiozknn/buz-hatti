@@ -25,7 +25,7 @@ var hizli := 1                  # oto: adım çarpanı
 var _birikim := 0.0
 var _bekleyen: Array = []       # arayüzden gelen satın alma / kalkış
 var _tohum := 1
-var kayit := {"en_iyi_yolcu": 0, "en_uzak": 0.0, "zafer": 0}
+var kayit := {"en_iyi_yolcu": 0, "en_uzak": 0.0, "zafer": 0, "top_yol": 0.0, "top_oldurulen": 0, "loko": "kizil"}
 var ayar := {"ses": true, "muzik": true, "sarsinti": true}
 
 func _ready() -> void:
@@ -82,16 +82,47 @@ func ana_menu() -> void:
 	var alt := "Karlı gecede trenini sürüden koru, yolcuları Son Durak'a taşı."
 	if int(kayit["en_iyi_yolcu"]) > 0 or float(kayit["en_uzak"]) > 0.0:
 		alt += "\nEn iyi: %d yolcu · en uzak %.1f km" % [kayit["en_iyi_yolcu"], float(kayit["en_uzak"]) / 1000.0]
+	var lk: Dictionary = S.LOKO[kayit["loko"]]
+	if _acik_lokolar().size() > 1:
+		alt += "\n%s: %s." % [lk["ad"], lk["bilgi"]]
+	var sirada := _siradaki_loko()
+	if sirada != "":
+		alt += "\n" + _loko_sart(sirada)
 	var s := [["Tek kişi", "tek"], ["İki kişi (aynı klavye)", "iki"], ["Nasıl oynanır", "yardim"],
 		["Ses: " + ("açık" if ayar["ses"] else "kapalı"), "ses"], ["Müzik: " + ("açık" if ayar["muzik"] else "kapalı"), "muzik"], ["Sarsıntı: " + ("açık" if ayar["sarsinti"] else "kapalı"), "sarsinti"]]
+	if _acik_lokolar().size() > 1:
+		s.insert(2, ["Lokomotif: %s" % lk["ad"], "loko"])
 	if not OS.has_feature("web"):
 		s.append(["Çıkış", "cikis"])
 	arayuz.menu_goster("BUZ HATTI", alt, s)
 
+func _loko_acik(ad: String) -> bool:
+	var sart: Array = S.LOKO[ad]["sart"]
+	return sart.is_empty() or float(kayit[sart[0]]) >= float(sart[1])
+
+func _acik_lokolar() -> Array:
+	return S.LOKO_SIRA.filter(_loko_acik)
+
+func _siradaki_loko() -> String:
+	for ad in S.LOKO_SIRA:
+		if not _loko_acik(ad):
+			return ad
+	return ""
+
+## Kilitli lokomotifin nasıl açılacağı ve şimdiki ilerleme.
+func _loko_sart(ad: String) -> String:
+	var l: Dictionary = S.LOKO[ad]
+	match l["sart"][0]:
+		"top_yol":
+			return "Sıradaki lokomotif %s: toplam %d km git (%.1f km oldu)" % [l["ad"], int(l["sart"][1] / 1000.0), float(kayit["top_yol"]) / 1000.0]
+		"top_oldurulen":
+			return "Sıradaki lokomotif %s: toplam %d zombi öldür (%d oldu)" % [l["ad"], int(l["sart"][1]), int(kayit["top_oldurulen"])]
+	return "Sıradaki lokomotif %s: bir kez Son Durak'a var" % l["ad"]
+
 func yeni_oyun(n: int, tohum: int = -1) -> void:
 	oyuncu_sayisi = n
 	_tohum = tohum if tohum >= 0 else (_tohum * 7919 + 13) % 100000
-	dunya = Dunya.new(_tohum, n)
+	dunya = Dunya.new(_tohum, n, kayit["loko"])
 	botlar = []
 	sahne.kur(dunya)
 	arayuz.d = dunya
@@ -126,6 +157,12 @@ func _secim(ad: String) -> void:
 			yeni_oyun(1)
 		"iki":
 			yeni_oyun(2)
+		"loko":
+			var acik := _acik_lokolar()
+			kayit["loko"] = acik[(acik.find(kayit["loko"]) + 1) % acik.size()]
+			_kaydet()
+			ana_menu()
+			arayuz.menu_sec(2)
 		"tekrar":
 			yeni_oyun(oyuncu_sayisi)
 		"kalkis":
@@ -355,8 +392,16 @@ func _sonuc(zafer: bool) -> void:
 	if dunya.yol > float(kayit["en_uzak"]):
 		kayit["en_uzak"] = dunya.yol
 		yeni = true
-	_kaydet()
 	var ist: Dictionary = dunya.istatistik
+	var onceki_acik := _acik_lokolar()
+	kayit["top_yol"] = float(kayit["top_yol"]) + dunya.yol
+	kayit["top_oldurulen"] = int(kayit["top_oldurulen"]) + int(ist["oldurulen"])
+	if zafer and int(kayit["zafer"]) == 1:
+		onceki_acik.erase("simsek")
+	var yeni_loko: Array = _acik_lokolar().filter(func(a): return not a in onceki_acik)
+	if not yeni_loko.is_empty():
+		kayit["loko"] = yeni_loko[-1]
+	_kaydet()
 	var dk := int(dunya.zaman) / 60
 	var sn := int(dunya.zaman) % 60
 	var alt := ""
@@ -369,6 +414,10 @@ func _sonuc(zafer: bool) -> void:
 		dk, sn, ist["oldurulen"], ist["tunel"], ist["geride_kalan"], ist["kopan_vagon"], ist["kaybedilen_yolcu"]]
 	if yeni:
 		alt += "\nYeni rekor!"
+	for a in yeni_loko:
+		alt += "\nYENİ LOKOMOTİF: %s (%s)" % [S.LOKO[a]["ad"], S.LOKO[a]["bilgi"]]
+	if yeni_loko.is_empty() and _siradaki_loko() != "":
+		alt += "\n" + _loko_sart(_siradaki_loko())
 	arayuz.menu_goster("VARDIK!" if zafer else "HAT KESİLDİ", alt, [["Tekrar", "tekrar"], ["Ana menü", "menu"]],
 		P.IYI if zafer else P.KOTU)
 
@@ -380,12 +429,16 @@ func _yukle() -> void:
 		var v = c.get_value("kayit", k, kayit[k])
 		if typeof(v) == typeof(kayit[k]):
 			kayit[k] = v
+	if not S.LOKO.has(kayit["loko"]) or not _loko_acik(kayit["loko"]):
+		kayit["loko"] = "kizil"
 	for k in ayar.keys():
 		var v = c.get_value("ayar", k, ayar[k])
 		if typeof(v) == TYPE_BOOL:
 			ayar[k] = v
 
 func _kaydet() -> void:
+	if has_node("Oto"):
+		return
 	var c := ConfigFile.new()
 	for k in kayit.keys():
 		c.set_value("kayit", k, kayit[k])

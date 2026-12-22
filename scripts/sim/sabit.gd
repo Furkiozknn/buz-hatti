@@ -70,6 +70,16 @@ const TUNEL_HASAR := 18.0
 const TUNEL_UYARI := 5.0       # saniye önceden haber
 const EGIK_HIZ := 0.45
 
+# lokomotifler: koşular arasında açılır. Her birinin bir artısı, bir eksisi var; ilerleme oyunu kolaylaştırmaz.
+# sart: [kayıt alanı, hedef]
+const LOKO_SIRA := ["kizil", "ruzgar", "kale", "simsek"]
+const LOKO := {
+	"kizil": {"ad": "Kızıl", "bilgi": "dengeli, güvenilir", "can": 220.0, "kutle": 1.0, "ikinci": "yolcu", "mermi": 150, "sart": []},
+	"ruzgar": {"ad": "Rüzgâr", "bilgi": "hafif ve hızlı, ama gövdesi ince", "can": 130.0, "kutle": 0.9, "ikinci": "yolcu", "mermi": 150, "sart": ["top_yol", 6000.0]},
+	"kale": {"ad": "Kale", "bilgi": "çelik gövde ve zırhlı vagon, ama ağır", "can": 380.0, "kutle": 1.06, "ikinci": "zirh", "mermi": 150, "sart": ["top_oldurulen", 150.0]},
+	"simsek": {"ad": "Şimşek", "bilgi": "taretli vagonla başlar, mermisi az", "can": 200.0, "kutle": 1.0, "ikinci": "taret", "mermi": 70, "sart": ["zafer", 1.0]},
+}
+
 # istasyonda seçilen hatlar: tünel sayısı, sürü ve yan zombi çarpanı, basınç kaybı, menzil, varış ödülü
 const HAT := {
 	"ova": {"ad": "Ova hattı", "tunel": 1, "suru": 1.0, "yan": 1.0, "kayip": 1.0, "menzil": 1.0, "hurda": 0, "komur": 0, "yolcu": 0,

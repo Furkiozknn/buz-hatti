@@ -137,6 +137,10 @@ func menu_goster(baslik: String, alt: String, secenekler: Array, baslik_renk: Co
 	_ortala()
 	_ortala.call_deferred()
 
+func menu_sec(i: int) -> void:
+	_secili = clampi(i, 0, _dugmeler.size() - 1)
+	_vurgula()
+
 func _ortala() -> void:
 	_menu.reset_size()
 	_menu.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)

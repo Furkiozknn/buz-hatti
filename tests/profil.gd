@@ -9,6 +9,7 @@ const PROFILLER := ["siradan", "acemi", "hirsli", "hikaye", "kesifci", "cok_harc
 const SINIR := 1500.0
 
 var _dosya: FileAccess
+var _loko := "kizil"           # --loko=ruzgar | kale | simsek
 
 func _init() -> void:
 	var tohum := 5
@@ -16,6 +17,8 @@ func _init() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--tohum="):
 			tohum = int(a.substr(8))
+		if a.begins_with("--loko="):
+			_loko = a.substr(7)
 		if a == "--iki":
 			iki = true
 	_dosya = FileAccess.open("res://araclar/profil_sonuc.txt", FileAccess.WRITE)
@@ -30,7 +33,7 @@ func _yaz(s: String) -> void:
 	_dosya.flush()
 
 func _oyna(ad: String, tohum: int, iki: bool) -> void:
-	var d := Dunya.new(tohum, 2 if iki else 1)
+	var d := Dunya.new(tohum, 2 if iki else 1, _loko)
 	var botlar: Array = [Bot.new(0, ad, "makinist" if iki else "tek", tohum)]
 	if iki:
 		botlar.append(Bot.new(1, ad, "nisanci", tohum))

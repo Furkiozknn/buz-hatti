@@ -13,7 +13,9 @@ var basinc := 0.5
 var komur := 36
 var mermi := 150
 var hurda := 10
+var loko := "kizil"           # S.LOKO
 var loko_can := S.LOKO_CAN
+var loko_can_max := S.LOKO_CAN
 var ayak := 0                # sıradaki istasyon indeksi
 var vagonlar: Array = []     # {tur, can, can_max, yolcu}
 var oyuncular: Array = []    # {x, can, nisan, sarjor, ates_t, dolum_t, is_t, durum, kurek}
@@ -32,9 +34,13 @@ var _yan_t := 0.0
 var _dalga_t := 30.0
 var _taret_t: Array = []
 
-func _init(tohum: int = 1, oyuncu_sayisi: int = 1) -> void:
+func _init(tohum: int = 1, oyuncu_sayisi: int = 1, lokomotif: String = "kizil") -> void:
 	rng.seed = tohum
-	vagonlar = [_yeni_vagon("yolcu", 3), _yeni_vagon("yolcu", 0)]
+	loko = lokomotif if S.LOKO.has(lokomotif) else "kizil"
+	loko_can_max = S.LOKO[loko]["can"]
+	loko_can = loko_can_max
+	mermi = S.LOKO[loko]["mermi"]
+	vagonlar = [_yeni_vagon("yolcu", 3), _yeni_vagon(S.LOKO[loko]["ikinci"], 0)]
 	for i in oyuncu_sayisi:
 		oyuncular.append({"x": -6.0 - i * 9.0, "can": S.OYUNCU_CAN, "nisan": Vector2(-1, -0.15), "sarjor": S.SARJOR,
 			"ates_t": 0.0, "dolum_t": 0.0, "is_t": 0.0, "durum": "ayakta", "kurek": false, "yon": -1.0, "egik": false, "tunel_t": 0.0})
@@ -70,7 +76,7 @@ func ayirma_x() -> float:
 	return vagon_bas(vagonlar.size() - 1) + S.ARALIK * 0.5
 
 func kutle() -> float:
-	var k := 1.0 + komur * 0.002
+	var k: float = float(S.LOKO[loko]["kutle"]) + komur * 0.002
 	for v in vagonlar:
 		k += float(S.VAGON[v["tur"]]["kutle"]) + int(v["yolcu"]) * S.YOLCU_KUTLE
 	return k
@@ -289,7 +295,7 @@ func satin_al(ne: String) -> bool:
 		return false
 	match ne:
 		"tamir":
-			loko_can = S.LOKO_CAN
+			loko_can = loko_can_max
 			for v in vagonlar:
 				v["can"] = v["can_max"]
 		"mermi":
@@ -377,7 +383,7 @@ func _oyuncu(i: int, k: Dictionary, dt: float) -> void:
 					if hurda > 0:
 						hurda -= 1
 						if vi == -1:
-							loko_can = minf(S.LOKO_CAN, loko_can + 15.0)
+							loko_can = minf(loko_can_max, loko_can + 15.0)
 						elif vi >= 0:
 							vagonlar[vi]["can"] = minf(float(vagonlar[vi]["can_max"]), float(vagonlar[vi]["can"]) + 15.0)
 						_olay({"tur": "tamir", "o": i})
@@ -409,7 +415,7 @@ func etkilesim_turu(i: int) -> String:
 	if vagonlar.size() >= 2 and absf(x - ayirma_x()) < 1.2:
 		return "ayir"
 	var vi := vagon_at(x)
-	if vi == -1 and loko_can < S.LOKO_CAN and hurda > 0:
+	if vi == -1 and loko_can < loko_can_max and hurda > 0:
 		return "tamir"
 	if vi >= 0 and float(vagonlar[vi]["can"]) < float(vagonlar[vi]["can_max"]) and hurda > 0:
 		return "tamir"
