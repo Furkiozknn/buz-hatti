@@ -275,6 +275,7 @@ func _process(delta: float) -> void:
 
 # --- gösterge ---
 func _yaz(p: Vector2, metin: String, boy: int, renk: Color, hiza := HORIZONTAL_ALIGNMENT_LEFT, gen := -1.0) -> void:
+	metin = tr(metin)
 	hud.draw_string_outline(yazi_tipi, p, metin, hiza, gen, boy, 5, Color(0.02, 0.03, 0.06, 0.85))
 	hud.draw_string(yazi_tipi, p, metin, hiza, gen, boy, renk)
 
@@ -402,7 +403,7 @@ func _hud_ciz() -> void:
 					p.y = onceki_ipucu.y - 30.0
 				p.x = clampf(p.x, 210.0, ek.x - 210.0)
 				onceki_ipucu = p
-				var mg: float = yazi_tipi.get_string_size(metin, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 20.0
+				var mg: float = yazi_tipi.get_string_size(tr(metin), HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 20.0
 				_panel(Rect2(p + Vector2(-mg * 0.5, -19), Vector2(mg, 26)))
 				_yaz(p + Vector2(-200, 0), metin, 16, P.YAZI, HORIZONTAL_ALIGNMENT_CENTER, 400)
 				if float(o["is_t"]) > 0.0:

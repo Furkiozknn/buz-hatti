@@ -1,5 +1,7 @@
 # Buz Hattı
 
+*English:* free browser game, [play it here](https://furkiozknn.github.io/buz-hatti/). The menu has a Türkçe/English button.
+
 Karlı gecede tren savunması: treni besle, vagonları savun, yolcuları Son Durak'a taşı.
 Tek kişi ya da aynı klavyede iki kişi (biri makinist, biri nişancı).
 
@@ -68,6 +70,7 @@ Prototip. İçerik az: tek zombi seti, üç vagon türü. Gerçek oyun koluyla d
 - `v0.1.1`: iki oyuncunun ipuçları artık üst üste binmiyor; "YERDE" yazısı küçük pencerede panele sığıyor.
 - `v0.2.0`: tüneller ve eğilme, istasyonda hat seçimi (4 hat), oyun kolu, müzik.
 - `v0.3.0`: telefon ve tablette ekran tuşları (yön çubuğu, düğmeler, duraklatma).
+- `v0.4.0`: İngilizce arayüz (menüdeki düğme), genel ses seviyesi ve oyun sonunda skor paylaşma.
 
 ## Lisans
 

@@ -391,7 +391,7 @@ func _istasyonlar() -> void:
 		# tabela
 		var t := E(bx - 4.0, 6.9)
 		draw_rect(Rect2(t, Vector2(olcek * 8.0, olcek * 0.9)), P.TREN_SIYAH)
-		draw_string(ThemeDB.fallback_font, t + Vector2(6, olcek * 0.75), S.ISTASYON_ADLARI[k], HORIZONTAL_ALIGNMENT_LEFT, olcek * 7.6,
+		draw_string(ThemeDB.fallback_font, t + Vector2(6, olcek * 0.75), tr(S.ISTASYON_ADLARI[k]), HORIZONTAL_ALIGNMENT_LEFT, olcek * 7.6,
 			int(olcek * 0.8), P.FENER)
 		# lamba direği
 		var l := E(x - 50.0, 0.9)

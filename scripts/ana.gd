@@ -17,6 +17,7 @@ var arayuz
 var ses
 var durum := "menu"            # menu | oyun | duraklat | sonuc | yardim
 var dokun: CanvasLayer        # telefon tuşları
+var ortak: CanvasLayer             # dil, ses seviyesi, paylaşma
 var oyuncu_sayisi := 1
 var fare_aktif := true
 var botlar: Array = []          # otomatik oynatma için (oto.gd doldurur)
@@ -41,6 +42,12 @@ func _ready() -> void:
 	dokun.cubuk = [KEY_A, KEY_D, 0, 0]
 	dokun.fare_gecir = false
 	add_child(dokun)
+	ortak = preload("res://scripts/oyun/ortak.gd").new()
+	ortak.adres = "https://furkiozknn.github.io/buz-hatti/"
+	ortak.menude = func() -> bool: return durum in ["menu", "yardim", "duraklat"]
+	ortak.paylas = _paylas_metni
+	ortak.kose = Vector2(1, 1)
+	add_child(ortak)
 	ses = Ses.new()
 	add_child(ses)
 	ses.acik = ayar["ses"]
@@ -155,6 +162,14 @@ func _secim(ad: String) -> void:
 			ana_menu()
 		"cikis":
 			get_tree().quit()
+
+## Oyun sonunda paylaşılacak cümle.
+func _paylas_metni() -> String:
+	if durum != "sonuc" or has_node("Oto"):
+		return ""
+	if dunya.teslim > 0:
+		return "Buz Hattı'nda Son Durak'a %d yolcu ulaştırdım. Sen kaç kişi kurtarırsın?" % dunya.teslim
+	return "Buz Hattı'nda sürüden %.1f km kaçabildim. Sen ne kadar gidersin?" % (dunya.yol / 1000.0)
 
 ## Telefonda ekranda görünecek tuşlar. İstasyonda dükkân dokunarak kullanılır, tuşlar kalkar.
 func _dokun_duzen() -> Array:
