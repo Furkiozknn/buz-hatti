@@ -3,7 +3,7 @@
 Godot 4.7.2, 2B yan görünüş, Compatibility. Karlı gecede tren savunması. Görsel ve ses efektleri kodla üretilir; müzik CC0 (`muzik/KAYNAK.txt`).
 
 - **Tamamlanma (tahmin):** %75. Oynanabilir prototip; elle (insan) oynanmadı, botlarla ve otomatik turla doğrulandı.
-- **Sürüm:** 0.4.1 (22.12.2026): tüneller, hat seçimi, oyun kolu, müzik.
+- **Sürüm:** 0.4.2 (22.12.2026): tüneller, hat seçimi, oyun kolu, müzik.
 - **Son yedek:** `_yedek\gece-vagonu_20261219-041201_v0-1-1-arayuz.zip`. Kalan: insan testi.
 - **Yayın görselleri:** `yayin-gorsel\` (ekran-1..4, afis, kapak, ikon; `-- --oto=yayin` ile üretilir).
 
@@ -48,3 +48,7 @@ godot --path "D:\Claude Code\oyunlar\gece-vagonu"
 ## Dil, ses, paylaşma (v0.4.0, 22.12.2026)
 - dokunmatik.gd ile aynı klasördeki `ortak.gd`, `dil.gd`, `ceviri.gd`. Kodda Türkçe metin anahtardır; yeni metin ekleyince `ceviri` tablosuna İngilizcesi de eklenir (`#` sayı, `{}` herhangi metin, sıra aynı kalmalı).
 - Çevrilmemiş metinler: `godot --path . -- --dil=en` kapanırken `EKSIK` satırı yazar.
+
+## v0.4.2 (22.12.2026)
+- Telefonda düğmeler trenin altında tek sırada; telefonda dokunmatik anlatım ve yerleşim, İngilizce arayüzde kalan Türkçeler, ses düzeyi dengesi.
+- Dokunmatikte ayrı metin: çeviri tablosunda `DOKUNMA`. Paylaşma düğmesi tıklanarak denendi.

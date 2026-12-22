@@ -360,6 +360,8 @@ func _hud_ciz() -> void:
 		var o: Dictionary = d.oyuncular[i]
 		var px := 14.0 if i == 0 else ek.x - 274.0
 		var py := ek.y - 72.0
+		if dokunmatik:
+			px = ek.x * 0.5 - 150.0
 		_panel(Rect2(px, py, 260, 58))
 		var pr: Color = P.OYUNCU[i % 2]
 		_yaz(Vector2(px + 10, py + 22), "%dP" % (i + 1), 16, pr)
@@ -421,4 +423,5 @@ func _hud_ciz() -> void:
 			_yaz(Vector2(0, y0 + j * 26.0), satirlar[j], 19, P.YAZI, HORIZONTAL_ALIGNMENT_CENTER, ek.x)
 
 var hud_acik := false
+var dokunmatik := false          # ekran tuşları açık: yazılar ve paneller onların altından kaçar
 var ipucu_satirlari: Array = []

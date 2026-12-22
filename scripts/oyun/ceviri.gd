@@ -148,4 +148,26 @@ const TABLO := [
 	["Hurda", "Scrap"],
 	["Mermi", "Ammo"],
 	["Yolcu", "Passengers"],
+	["dolduruluyor", "reloading"],
+]
+
+## Parmakla oynanırken: [Türkçe metin, dokunmatikte Türkçesi, dokunmatikte İngilizcesi].
+const DOKUNMA := [
+	["İki kişi (aynı klavye)", "İki kişi (klavye ister)", "Two players (needs a keyboard)"],
+	["Kabinde (lokomotif arkası) E basılı tut: kürek atınca basınç ve hız artar. Kürek atarken ateş edemezsin.", "Kabinde (lokomotif arkası) Kürek düğmesini basılı tut: basınç ve hız artar. Kürek atarken ateş edemezsin.", "Hold Shovel in the cab (behind the engine): pressure and speed rise. You cannot shoot while shoveling."],
+	["Sürü yetişirse son vagona vurur, sonra çatıya tırmanır. Fare: nişan, sol tık: ateş, R: doldur.", "Sürü yetişirse son vagona vurur, sonra çatıya tırmanır. Ateş düğmesini basılı tut, nişanı kendi alır.", "If the horde catches up it hits the last car, then climbs the roof. Hold Fire, it aims by itself."],
+	["Tünelde S basılı tut ve eğil: alçak tavan çatıdaki zombileri süpürür, ayakta kalırsan seni de vurur.", "Tünelde Eğil düğmesini basılı tut: alçak tavan çatıdaki zombileri süpürür, ayakta kalırsan seni de vurur.", "Hold Duck in tunnels: the low ceiling sweeps zombies off the roof, and hits you too if you stand."],
+	["1P: A/D, fare + sol tık, E etkileşim, R doldur.   2P: ok tuşları, Enter ateş (otomatik nişan), Sağ Shift etkileşim.", "Soldaki çubukla yürü. Sağda Ateş, Kürek, Eğil ve Doldur düğmeleri var.", "Walk with the stick on the left. Fire, Shovel, Duck and Reload are on the right."],
+	["1P: A/D yürü, fare nişan, sol tık ateş (J: otomatik nişanla ateş), E basılı: kürek/tamir/ayır, R doldur, S eğil.", "Soldaki çubukla yürü. Ateş: basılı tut, nişanı kendi alır. Kürek: kömür at, tamir et, vagon ayır.", "Walk with the stick on the left. Fire: hold, it aims by itself. Shovel: coal, repair, uncouple."],
+	["2P: sol/sağ ok yürü, Enter ateş (otomatik nişan), Sağ Shift basılı: etkileşim, Nokta doldur, aşağı ok eğil.", "Doldur: mermi. Eğil: tünelde basılı tut.", "Reload: ammo. Duck: hold in tunnels."],
+	["İstasyonda 1–7 satın al, Q hat değiştir, Boşluk yola çık. Esc duraklat.", "İstasyonda satın almak, hat değiştirmek ve yola çıkmak için dokun. II duraklatır.", "At stations, tap to buy, change line and depart. II pauses."],
+	["Hurdayı harca, sonra Boşluk ile yola çık", "Hurdayı harca, sonra Yola çık'a dokun", "Spend your scrap, then tap Depart"],
+	["Tünel tavanı çarptı! S ile eğil", "Tünel tavanı çarptı! Eğil düğmesini tut", "The tunnel hit you! Hold Duck"],
+	["Boşluk: Yola çık", "Yola çık", "Depart"],
+	["Boşluk: Yola çık (sonraki: {})", "Yola çık (sonraki: {})", "Depart (next: {})"],
+	["S basılı: EĞİL  # m", "Eğil düğmesini tut!  # m", "Hold Duck!  # m"],
+	["S: EĞİL!", "EĞİL!", "DUCK!"],
+	["E basılı: kürek at (kömür harcar, basınç artar)", "Kürek basılı: kömür at, basınç artar", "Hold Shovel: burn coal, raise pressure"],
+	["E basılı: son vagonu ayır (yolcular öne geçer)", "Kürek basılı: son vagonu ayır (yolcular öne geçer)", "Hold Shovel: uncouple last car (passengers move up)"],
+	["E basılı: tamir (1 hurda)", "Kürek basılı: tamir (1 hurda)", "Hold Shovel: repair (1 scrap)"],
 ]

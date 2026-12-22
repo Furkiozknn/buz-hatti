@@ -38,11 +38,13 @@ func _ready() -> void:
 	arayuz.secim.connect(_secim)
 	dokun = preload("res://scripts/oyun/dokunmatik.gd").new()
 	dokun.duzen = _dokun_duzen
+	dokun.yerler = [Vector2(-104, -96), Vector2(-256, -74), Vector2(-388, -74), Vector2(-520, -74)]   # trenin altında tek sıra
 	dokun.durak_yeri = Vector2(0.76, 0.0)
 	dokun.cubuk = [KEY_A, KEY_D, 0, 0]
 	dokun.fare_gecir = false
 	add_child(dokun)
 	ortak = preload("res://scripts/oyun/ortak.gd").new()
+	ortak.taban = 0.6
 	ortak.adres = "https://furkiozknn.github.io/buz-hatti/"
 	ortak.menude = func() -> bool: return durum in ["menu", "yardim", "duraklat"]
 	ortak.paylas = _paylas_metni
@@ -242,6 +244,7 @@ func _kol_dugme(b: JoyButton) -> void:
 				_secim("hat:%d" % (dunya.hat_secili + 1))
 
 func _process(delta: float) -> void:
+	arayuz.dokunmatik = dokun.aktif
 	if dunya == null:
 		return
 	var oyunda := durum == "oyun" or durum == "menu" or durum == "yardim"
