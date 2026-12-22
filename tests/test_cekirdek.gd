@@ -25,6 +25,9 @@ func _init() -> void:
 	_t_zafer()
 	_t_tekme()
 	_t_istasyonda_yenilgi()
+	_t_tunel()
+	_t_tunel_supurur()
+	_t_hat()
 	print("SONUC: %d gecti, %d kaldi" % [gecen, kalan])
 	quit(0 if kalan == 0 else 1)
 
@@ -187,3 +190,67 @@ func _t_istasyonda_yenilgi() -> void:
 	d.oyuncular[0]["durum"] = "yerde"
 	d.adim(S.DT, _bos())
 	ok(d.durum == "yenilgi", "istasyonda herkes duserse yenilgi")
+
+func _tunel_dunya(n: int) -> Dunya:
+	var d := Dunya.new(n)
+	d.zombiler.clear()
+	d.tuneller = [{"bas": d.yol + 4.0, "son": d.yol + 24.0, "haber": false, "supuren": 0, "bitti": false}]
+	return d
+
+func _t_tunel() -> void:
+	var d := _tunel_dunya(20)
+	var e := _tunel_dunya(20)
+	var kur := _tunel_dunya(20)
+	d.oyuncular[0]["x"] = -12.0
+	e.oyuncular[0]["x"] = -12.0
+	kur.oyuncular[0]["x"] = -6.0
+	var haber := false
+	for i in 240:
+		d.adim(S.DT, _bos())
+		for o in d.olaylar:
+			haber = haber or o["tur"] == "tunel"
+		e.adim(S.DT, [{"egil": true, "ates": true}])
+		kur.adim(S.DT, [{"etkilesim": true}])
+	ok(haber, "tunel onceden haber verir")
+	ok(float(d.oyuncular[0]["can"]) <= S.OYUNCU_CAN - S.TUNEL_HASAR, "ayakta duran tavana carpar")
+	ok(float(e.oyuncular[0]["can"]) == S.OYUNCU_CAN and e.istatistik["ates"] == 0, "egilen carpmaz, egikken ates edemez")
+	ok(float(kur.oyuncular[0]["can"]) == S.OYUNCU_CAN, "kabinde kurek atan carpmaz")
+
+func _t_tunel_supurur() -> void:
+	var d := _tunel_dunya(21)
+	d.oyuncular[0]["x"] = -6.0
+	for k in 3:
+		d._zombi_ekle("iri" if k == 0 else "yuruyen", -20.0 - k, "cati", 0.0)
+		d.zombiler[-1]["y"] = S.CATI
+	d._zombi_ekle("yuruyen", d.arka(), "carp", 99.0)
+	for i in 200:
+		d.adim(S.DT, [{"egil": true}])
+	ok(d.istatistik["tunel"] == 2, "tunel cati zombilerini supurur")
+	var iri_can := -1.0
+	for z in d.zombiler:
+		if z["tur"] == "iri" and z["durum"] == "cati":
+			iri_can = z["can"]
+	ok(iri_can == 3.0, "iri tunelden bir kez hasar alir")
+
+func _t_hat() -> void:
+	var d := Dunya.new(22)
+	ok(d.tuneller.size() == 1, "ilk yolda ogretici tunel")
+	d.yol = S.ISTASYONLAR[0] - 1.0
+	for i in 120:
+		d.adim(S.DT, _bos())
+	ok(d.hat_secenek.size() == 2 and d.hat_secenek[0] != d.hat_secenek[1], "istasyon iki farkli hat sunar")
+	d.hat_secenek = ["ova", "dag"]
+	d.adim(S.DT, [{"hat": 1}])
+	d.zombiler.clear()
+	d.adim(S.DT, [{"kalkis": true}])
+	ok(d.hat == "dag" and d.tuneller.size() == 4, "secilen hat uygulanir")
+	var iyi := true
+	for t in d.tuneller:
+		iyi = iyi and float(t["bas"]) > S.ISTASYONLAR[0] + 150.0 and float(t["son"]) < S.ISTASYONLAR[1] - 60.0
+	ok(iyi, "tuneller istasyondan uzak")
+	var h := d.hurda
+	d.yol = S.ISTASYONLAR[1] - 0.5
+	d.zombiler.clear()
+	for i in 60:
+		d.adim(S.DT, _bos())
+	ok(d.durum == "istasyon" and d.hurda >= h + 14, "zor hattin odulu gelir")

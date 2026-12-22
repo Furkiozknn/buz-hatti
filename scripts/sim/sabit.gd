@@ -63,3 +63,21 @@ const DUKKAN := {
 	"vagon_taret": {"fiyat": 22, "ad": "Taretli vagon (kendi ateş eder)"},
 	"vagon_zirh": {"fiyat": 20, "ad": "Zırhlı vagon (çok sağlam)"},
 }
+
+# tüneller: alçak tavan çatıda ayakta duranı vurur, çatıdaki zombileri süpürür
+const TUNEL_TAVAN := 1.15      # çatıdan yükseklik
+const TUNEL_HASAR := 18.0
+const TUNEL_UYARI := 5.0       # saniye önceden haber
+const EGIK_HIZ := 0.45
+
+# istasyonda seçilen hatlar: tünel sayısı, sürü ve yan zombi çarpanı, basınç kaybı, menzil, varış ödülü
+const HAT := {
+	"ova": {"ad": "Ova hattı", "tunel": 1, "suru": 1.0, "yan": 1.0, "kayip": 1.0, "menzil": 1.0, "hurda": 0, "komur": 0, "yolcu": 0,
+		"bilgi": "1 tünel, sakin yol"},
+	"dag": {"ad": "Dağ hattı", "tunel": 4, "suru": 1.12, "yan": 1.0, "kayip": 1.0, "menzil": 1.0, "hurda": 14, "komur": 0, "yolcu": 0,
+		"bilgi": "4 tünel, kalabalık sürü, +14 hurda"},
+	"tipi": {"ad": "Tipi hattı", "tunel": 0, "suru": 0.8, "yan": 0.7, "kayip": 1.3, "menzil": 0.7, "hurda": 0, "komur": 14, "yolcu": 0,
+		"bilgi": "basınç kaçar, menzil kısa, +14 kömür"},
+	"koy": {"ad": "Köy hattı", "tunel": 2, "suru": 1.0, "yan": 1.7, "kayip": 1.0, "menzil": 1.0, "hurda": 0, "komur": 0, "yolcu": 4,
+		"bilgi": "2 tünel, yandan zombi, +4 yolcu"},
+}

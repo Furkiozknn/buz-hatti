@@ -3,10 +3,12 @@ extends Node
 
 const HZ := 22050
 var acik := true
+var muzik_acik := true
 var sesler := {}
 var _oyn: Array = []
 var _tren: AudioStreamPlayer
 var _ruzgar: AudioStreamPlayer
+var _muzik: AudioStreamPlayer
 var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
@@ -40,6 +42,24 @@ func _ready() -> void:
 	_ruzgar = AudioStreamPlayer.new()
 	_ruzgar.stream = _ruzgar_dongu()
 	add_child(_ruzgar)
+	# müzik: Abstraction (CC0), bkz. muzik/KAYNAK.txt
+	_muzik = AudioStreamPlayer.new()
+	var m: AudioStreamOggVorbis = load("res://muzik/hat.ogg")
+	m.loop = true
+	_muzik.stream = m
+	_muzik.volume_db = -60.0
+	add_child(_muzik)
+
+## Müzik menüde kısık, tehlike arttıkça (0..1) yükselir.
+func muzik(oyunda: bool, tehlike: float, delta: float) -> void:
+	if not muzik_acik:
+		if _muzik.playing:
+			_muzik.stop()
+		return
+	if not _muzik.playing:
+		_muzik.play()
+	var hedef := lerpf(-15.0, -9.0, clampf(tehlike, 0.0, 1.0)) if oyunda else -17.0
+	_muzik.volume_db = move_toward(_muzik.volume_db, hedef, delta * (60.0 if _muzik.volume_db < -20.0 else 4.0))
 
 func cal(ad: String, db := 0.0, perde := 1.0) -> void:
 	if not acik or not sesler.has(ad):

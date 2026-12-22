@@ -1,0 +1,5 @@
+profil | sonuc | sure | km | yolcu | olduren | geride | kopan | kayip_yolcu | kurek | en_uzun_bosluk | istasyon_sureleri
+siradan | yenilgi(oyuncu) | 13:50 | 5.9 | 0 | 433 | 496 | 2 | 10 | 108 | 13s | 2:13,4:54,8:03,11:45
+acemi | yenilgi(lokomotif) | 4:56 | 1.7 | 0 | 123 | 25 | 4 | 9 | 36 | 1hirsli | zhirsli | zafer | 14:47 | 6.8 | 18 | 581 | 627 | 0 | 0 | 120 | 31s | 1:54,4:12,7:05,10:38
+hikaye | zafer | 16:47 | 6.8 | 12 | 443 | 526 | 4 | 13 | 150 | 15s | 2:24,5:10,8:43,12:32
+kesifci | yenilgi(oyuncu) | 6:32 | 2.6 | 0 | 121 | 160 | 0 | 0 | 57 | 16s |cok_harcayacok_harcayan | zafer | 15:10 | 6.8 | 12 | 617 | 577 | 3 | 6 | 122 | 29s | 1:59,4:21,ucretsiz | ucretsiz | zafer | 14:37 | 6.8 | 12 | 460 | 656 | 0 | 0 | 127 | 13s | 2:12,4:50,7:45,11:1yayinci | zafer | 16:14 | 6.8 | 16 | 730 | 474 | 1 | 2 | 133 | 16s | 2:05,4:39,7:44,11:49

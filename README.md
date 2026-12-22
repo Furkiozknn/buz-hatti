@@ -17,6 +17,8 @@ on one keyboard. Made with Godot 4.7; the game text is in Turkish.
 - Tren durmadan gider; hızı basınca bağlıdır. Kabinde (lokomotifin arkası) kürek atınca basınç artar, kömür azalır. Kürek atan ateş edemez.
 - Sürü arkadan koşar. Tren yavaşsa zombiler son vagona yapışıp vurur, sonra çatıya tırmanır. Tren hızlanınca yapışanlar düşer.
 - Her vagon ve yolcu treni ağırlaştırır. Son vagonu elle ayırırsan tren hafifler ve yolcular öne geçer; vagon kırılırsa yolcuları kaybolur.
+- **Tüneller:** alçak tavan çatıdaki zombileri süpürür. Eğil ya da kabinde kürek at; ayakta kalırsan sana da çarpar.
+- **Hat seçimi:** istasyondan çıkarken iki hattan birini seçersin (Ova, Dağ, Tipi, Köy). Zor hattın varış ödülü olur.
 - Mermi bitince tekme atarsın: çatıdaki zombi trenden düşer.
 - Beş istasyon var. İstasyonda hurdayla tamir, mermi, kömür, ilk yardım ve üç tür vagon (yolcu, taretli, zırhlı) alınır; yeni yolcular biner.
 - Amaç: Son Durak'a en çok yolcuyla varmak. Son ayakta gökyüzü şafağa döner.
@@ -29,8 +31,12 @@ on one keyboard. Made with Godot 4.7; the game text is in Turkish.
 | Nişan ve ateş | Fare + sol tık (ya da J: otomatik nişanla ateş) | Enter ya da Sağ Ctrl (otomatik nişan) |
 | Etkileşim (basılı tut): kürek, tamir, vagon ayırma | E | Sağ Shift ya da Num 0 |
 | Doldur | R | Nokta |
+| Eğil (basılı tut) | S | Aşağı ok |
+| İstasyonda hat değiştir | Q | |
 | İstasyonda satın al / yola çık | 1–7 / Boşluk | |
 | Duraklat | Esc | |
+
+Oyun kolu: sol çubuk yürü, sağ çubuk nişan (bırakınca otomatik), RT/X ateş, A etkileşim, B/LB eğil, Y doldur. İki kişide tek kol 2. oyuncunundur.
 
 ## Yerelde çalıştırma
 
@@ -49,18 +55,21 @@ Testler: `godot --headless --path . --script res://tests/test_cekirdek.gd`
 - `tests/`: çekirdek testleri ve oyuncu profili benzetimi
 - `DURUM.md`: durum
 
-Görseller ve sesler kodla üretilir; hazır görsel ya da ses dosyası yoktur.
+Görseller ve ses efektleri kodla üretilir; tek hazır varlık müziktir.
 
 ## Bilinen eksikler
 
-Prototip. İçerik az: tek zombi seti, tek hat, üç vagon türü. Oyun kolu desteği yok.
+Prototip. İçerik az: tek zombi seti, üç vagon türü. Gerçek oyun koluyla denenmedi.
 İlk açılışta yaklaşık 40 MB indirilir. Gerçek oyuncuyla, sesle ve telefonda denenmedi.
 
 ## Sürüm
 
 - `v0.1.0`: ilk oynanabilir prototip ve tarayıcı (web) sürümü.
 - `v0.1.1`: iki oyuncunun ipuçları artık üst üste binmiyor; "YERDE" yazısı küçük pencerede panele sığıyor.
+- `v0.2.0`: tüneller ve eğilme, istasyonda hat seçimi (4 hat), oyun kolu, müzik.
 
 ## Lisans
 
-MIT. Bkz. [LICENSE](LICENSE).
+Kod MIT. Bkz. [LICENSE](LICENSE).
+
+Müzik: "Sketchbook 2024-03-30_01", Abstraction (Tallbeard Studios), [FREE Music Loop Bundle](https://tallbeard.itch.io/music-loop-bundle), CC0. Ayrıntı: `muzik/KAYNAK.txt`.

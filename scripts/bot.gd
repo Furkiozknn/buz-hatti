@@ -50,6 +50,10 @@ func komut(d) -> Dictionary:
 				if d.hurda >= int(S.DUKKAN[ne]["fiyat"]) and _gerekli(d, ne):
 					k["satin"] = ne
 					break
+			# atılgan alıcılar ödüllü hattı, ötekiler sakin olanı seçer
+			if not d.hat_secenek.is_empty():
+				var istenen: Array = ["dag", "koy"] if profil in ["hirsli", "cok_harcayan", "yayinci"] else ["ova", "tipi"]
+				k["hat"] = 1 if d.hat_secenek[1] in istenen and not (d.hat_secenek[0] in istenen) else 0
 			if not k.has("satin") and d.cati_temiz():
 				k["kalkis"] = true
 		_nisan_ates(d, k, x)
@@ -95,6 +99,9 @@ func komut(d) -> Dictionary:
 		k["etkilesim"] = d.etkilesim_turu(i) == islem
 	else:
 		_nisan_ates(d, k, x)
+	# tünel: ağız yaklaşınca eğil (tepkisi yavaş olan geç eğilir)
+	if d.tunele_kalan(x) < d.hiz * (1.0 - float(p["tepki"])) + 0.3 and not (_kurekte and absf(dx) < 1.0):
+		k["egil"] = true
 	if int(o["sarjor"]) == 0 or (int(o["sarjor"]) < 4 and not _ates_basili):
 		k["dolum"] = true
 	return k

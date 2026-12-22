@@ -24,7 +24,7 @@ var _birikim := 0.0
 var _bekleyen: Array = []       # arayüzden gelen satın alma / kalkış
 var _tohum := 1
 var kayit := {"en_iyi_yolcu": 0, "en_uzak": 0.0, "zafer": 0}
-var ayar := {"ses": true, "sarsinti": true}
+var ayar := {"ses": true, "muzik": true, "sarsinti": true}
 
 func _ready() -> void:
 	_yukle()
@@ -37,6 +37,7 @@ func _ready() -> void:
 	ses = Ses.new()
 	add_child(ses)
 	ses.acik = ayar["ses"]
+	ses.muzik_acik = ayar["muzik"]
 	sahne.sarsinti_acik = ayar["sarsinti"]
 	_tohum = int(Time.get_unix_time_from_system()) % 100000
 	_vitrin()
@@ -66,7 +67,7 @@ func ana_menu() -> void:
 	if int(kayit["en_iyi_yolcu"]) > 0 or float(kayit["en_uzak"]) > 0.0:
 		alt += "\nEn iyi: %d yolcu · en uzak %.1f km" % [kayit["en_iyi_yolcu"], float(kayit["en_uzak"]) / 1000.0]
 	var s := [["Tek kişi", "tek"], ["İki kişi (aynı klavye)", "iki"], ["Nasıl oynanır", "yardim"],
-		["Ses: " + ("açık" if ayar["ses"] else "kapalı"), "ses"], ["Sarsıntı: " + ("açık" if ayar["sarsinti"] else "kapalı"), "sarsinti"]]
+		["Ses: " + ("açık" if ayar["ses"] else "kapalı"), "ses"], ["Müzik: " + ("açık" if ayar["muzik"] else "kapalı"), "muzik"], ["Sarsıntı: " + ("açık" if ayar["sarsinti"] else "kapalı"), "sarsinti"]]
 	if not OS.has_feature("web"):
 		s.append(["Çıkış", "cikis"])
 	arayuz.menu_goster("BUZ HATTI", alt, s)
@@ -86,12 +87,12 @@ func yeni_oyun(n: int, tohum: int = -1) -> void:
 	arayuz.ipucu_satirlari = [
 		"Kabinde (lokomotif arkası) E basılı tut: kürek atınca basınç ve hız artar. Kürek atarken ateş edemezsin.",
 		"Sürü yetişirse son vagona vurur, sonra çatıya tırmanır. Fare: nişan, sol tık: ateş, R: doldur.",
-		"Fazla vagon treni yavaşlatır. Son vagonu ayırmak treni hafifletir; yolcular öne geçer."]
+		"Tünelde S basılı tut ve eğil: alçak tavan çatıdaki zombileri süpürür, ayakta kalırsan seni de vurur."]
 	if n == 2:
 		arayuz.ipucu_satirlari = [
 			"1P: A/D, fare + sol tık, E etkileşim, R doldur.   2P: ok tuşları, Enter ateş (otomatik nişan), Sağ Shift etkileşim.",
 			"Biri kabinde kürek atsın, öteki vagonları savunsun. Rolleri istasyonda değiştirin.",
-			"Fazla vagon treni yavaşlatır. Son vagonu ayırmak treni hafifletir; yolcular öne geçer."]
+			"Tünelde eğilin (1P: S, 2P: aşağı ok): alçak tavan çatıdaki zombileri süpürür, ayakta duranı da vurur."]
 	arayuz.ipucu_t = 14.0
 	arayuz.olay("YOLA ÇIKTIK", "Sıradaki durak: " + S.ISTASYON_ADLARI[0], P.FENER, 2.5)
 	ses.cal("duduk", -4.0)
@@ -100,6 +101,9 @@ func _secim(ad: String) -> void:
 	ses.cal("tus", -6.0)
 	if ad.begins_with("satin:"):
 		_bekleyen.append({"satin": ad.substr(6)})
+		return
+	if ad.begins_with("hat:"):
+		_bekleyen.append({"hat": int(ad.substr(4))})
 		return
 	match ad:
 		"tek":
@@ -116,9 +120,11 @@ func _secim(ad: String) -> void:
 				"Tren durmadan gider; arkasından sürü koşar. Hız basınca bağlı: kabinde kürek atınca basınç artar, kömür azalır. " +
 				"Tren sürüden hızlıysa zombiler geride kalır; yavaşsa son vagona yapışıp vurur ve çatıya tırmanır. " +
 				"Her vagon ve yolcu treni ağırlaştırır. Son vagonu ayırırsan tren hafifler, yolcular öne geçer; vagon kırılırsa yolcuları kaybolur. " +
-				"İstasyonlarda hurdayla tamir, mermi, kömür ve yeni vagon alırsın; yeni yolcular biner. Amaç: Son Durak'a en çok yolcuyla varmak.\n\n" +
-				"1P: A/D yürü, fare nişan, sol tık ateş (J: otomatik nişanla ateş), E basılı: kürek/tamir/ayır, R doldur.\n" +
-				"2P: sol/sağ ok yürü, Enter ateş (otomatik nişan), Sağ Shift basılı: etkileşim, Nokta doldur.\nİstasyonda 1–7 satın al, Boşluk yola çık. Esc duraklat.",
+				"İstasyonlarda hurdayla tamir, mermi, kömür ve yeni vagon alırsın; yeni yolcular biner. Amaç: Son Durak'a en çok yolcuyla varmak.\n" +
+				"Tünel: alçak tavan çatıdaki zombileri süpürür; sen eğil ya da kabinde kürek at. İstasyonda sıradaki hattı seçersin; zor hattın ödülü olur.\n\n" +
+				"1P: A/D yürü, fare nişan, sol tık ateş (J: otomatik nişanla ateş), E basılı: kürek/tamir/ayır, R doldur, S eğil.\n" +
+				"2P: sol/sağ ok yürü, Enter ateş (otomatik nişan), Sağ Shift basılı: etkileşim, Nokta doldur, aşağı ok eğil.\n" +
+				"Oyun kolu: sol çubuk yürü, sağ çubuk nişan, RT ateş, A etkileşim, B eğil, Y doldur.\nİstasyonda 1–7 satın al, Q hat değiştir, Boşluk yola çık. Esc duraklat.",
 				[["Geri", "geri"]])
 		"geri", "menu":
 			ana_menu()
@@ -128,6 +134,11 @@ func _secim(ad: String) -> void:
 		"ses":
 			ayar["ses"] = not ayar["ses"]
 			ses.acik = ayar["ses"]
+			_kaydet()
+			ana_menu()
+		"muzik":
+			ayar["muzik"] = not ayar["muzik"]
+			ses.muzik_acik = ayar["muzik"]
 			_kaydet()
 			ana_menu()
 		"sarsinti":
@@ -161,8 +172,45 @@ func _unhandled_input(e: InputEvent) -> void:
 			elif dunya.durum == "istasyon":
 				if k >= KEY_1 and k <= KEY_7:
 					_secim("satin:" + arayuz.DUKKAN_SIRA[k - KEY_1])
+				elif k == KEY_Q:
+					_secim("hat:%d" % (dunya.hat_secili + 1))
 				elif k == KEY_SPACE:
 					_secim("kalkis")
+	if e is InputEventJoypadButton and e.pressed:
+		_kol_dugme((e as InputEventJoypadButton).button_index)
+
+## Oyun koluyla menü ve istasyon: yön tuşları gezer, A seçer, Y hat değiştirir, Start duraklatır.
+func _kol_dugme(b: JoyButton) -> void:
+	fare_aktif = false
+	if arayuz.menu_acik():
+		match b:
+			JOY_BUTTON_DPAD_UP:
+				arayuz.menu_tus(KEY_UP)
+			JOY_BUTTON_DPAD_DOWN:
+				arayuz.menu_tus(KEY_DOWN)
+			JOY_BUTTON_A:
+				arayuz.menu_tus(KEY_ENTER)
+			JOY_BUTTON_B, JOY_BUTTON_START:
+				if durum == "duraklat":
+					_secim("devam")
+				elif durum == "yardim":
+					ana_menu()
+		return
+	if durum != "oyun":
+		return
+	if b == JOY_BUTTON_START:
+		durum = "duraklat"
+		arayuz.menu_goster("DURAKLATILDI", "", [["Devam", "devam"], ["Ana menü", "menu"]])
+	elif dunya.durum == "istasyon":
+		match b:
+			JOY_BUTTON_DPAD_UP:
+				arayuz.dukkan_gez(-1)
+			JOY_BUTTON_DPAD_DOWN:
+				arayuz.dukkan_gez(1)
+			JOY_BUTTON_A:
+				_secim(arayuz.dukkan_secimi())
+			JOY_BUTTON_Y:
+				_secim("hat:%d" % (dunya.hat_secili + 1))
 
 func _process(delta: float) -> void:
 	if dunya == null:
@@ -175,6 +223,11 @@ func _process(delta: float) -> void:
 			_adim()
 	sahne.fare_nisan = fare_aktif and botlar.is_empty()
 	ses.dongu(dunya.hiz, durum == "oyun")
+	var yakin := 0
+	for z in dunya.zombiler:
+		if z["durum"] == "cati" or z["durum"] == "carp" or z["durum"] == "tirman":
+			yakin += 1
+	ses.muzik(durum == "oyun", yakin / 6.0, delta)
 
 func _adim() -> void:
 	var komutlar: Array = []
@@ -237,9 +290,19 @@ func _olay(e: Dictionary) -> void:
 			arayuz.olay(String(e["ad"]).to_upper() + " İSTASYONU", "Hurdayı harca, sonra Boşluk ile yola çık", P.FENER, 3.0)
 		"yolcu":
 			arayuz.olay("", "%d yolcu bindi" % int(e["n"]), P.PENCERE, 1.6)
+		"tunel":
+			ses.cal("duduk", -7.0, 1.25)
+			arayuz.olay("TÜNEL!", "Eğil (S)" if oyuncu_sayisi < 2 else "Eğilin (1P: S, 2P: aşağı ok)", P.FENER, 2.6)
+		"tunel_carpti":
+			ses.cal("vuruldu", -3.0, 0.7)
+			arayuz.olay("", "Tünel tavanı çarptı! S ile eğil" if int(e["o"]) == 0 else "Tünel tavanı 2P'ye çarptı! Aşağı ok ile eğil", P.KOTU, 1.6)
+		"tunel_cikis":
+			if int(e["n"]) > 0:
+				ses.cal("satin", -6.0, 0.9)
+				arayuz.olay("", "Tünel çatıyı süpürdü: %d zombi" % int(e["n"]), P.IYI, 2.0)
 		"kalkis":
 			ses.cal("duduk", -6.0)
-			arayuz.olay("YOLA ÇIKTIK", "Sıradaki: " + S.ISTASYON_ADLARI[dunya.ayak], P.FENER, 2.0)
+			arayuz.olay("YOLA ÇIKTIK", "%s · sıradaki: %s" % [S.HAT[dunya.hat]["ad"], S.ISTASYON_ADLARI[dunya.ayak]], P.FENER, 2.4)
 		"satin":
 			ses.cal("satin", -8.0)
 		"canlandi":
@@ -270,8 +333,8 @@ func _sonuc(zafer: bool) -> void:
 	else:
 		var neden := "Lokomotif parçalandı." if dunya.loko_can <= 0.0 else "Herkes yere düştü."
 		alt = "%s %.1f / %.1f km gidildi." % [neden, dunya.yol / 1000.0, float(S.ISTASYONLAR[-1]) / 1000.0]
-	alt += "\nSüre %d:%02d · öldürülen %d · geride bırakılan %d · kopan vagon %d · kaybedilen yolcu %d" % [
-		dk, sn, ist["oldurulen"], ist["geride_kalan"], ist["kopan_vagon"], ist["kaybedilen_yolcu"]]
+	alt += "\nSüre %d:%02d · öldürülen %d (tünelde %d) · geride bırakılan %d · kopan vagon %d · kaybedilen yolcu %d" % [
+		dk, sn, ist["oldurulen"], ist["tunel"], ist["geride_kalan"], ist["kopan_vagon"], ist["kaybedilen_yolcu"]]
 	if yeni:
 		alt += "\nYeni rekor!"
 	arayuz.menu_goster("VARDIK!" if zafer else "HAT KESİLDİ", alt, [["Tekrar", "tekrar"], ["Ana menü", "menu"]],

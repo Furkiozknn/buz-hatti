@@ -1,9 +1,9 @@
-# Buz Hattı (gece-vagonu) — durum (19.12.2026)
+# Buz Hattı (gece-vagonu) — durum (22.12.2026)
 
-Godot 4.7.2, 2B yan görünüş, Compatibility. Karlı gecede tren savunması. Görsel ve ses kodla üretilir.
+Godot 4.7.2, 2B yan görünüş, Compatibility. Karlı gecede tren savunması. Görsel ve ses efektleri kodla üretilir; müzik CC0 (`muzik/KAYNAK.txt`).
 
 - **Tamamlanma (tahmin):** %75. Oynanabilir prototip; elle (insan) oynanmadı, botlarla ve otomatik turla doğrulandı.
-- **Sürüm önerisi:** 0.1.1 (yayında 0.1.0). Not: "İki oyuncunun ipuçları üst üste binmiyor; YERDE yazısı panele sığıyor."
+- **Sürüm:** 0.2.0 (22.12.2026): tüneller, hat seçimi, oyun kolu, müzik.
 - **Son yedek:** `_yedek\gece-vagonu_20261219-041201_v0-1-1-arayuz.zip`. Kalan: insan testi.
 - **Yayın görselleri:** `yayin-gorsel\` (ekran-1..4, afis, kapak, ikon; `-- --oto=yayin` ile üretilir).
 
@@ -13,7 +13,7 @@ Godot 4.7.2, 2B yan görünüş, Compatibility. Karlı gecede tren savunması. G
 godot --path "D:\Claude Code\oyunlar\gece-vagonu"
 ```
 
-- Testler: `godot --headless --path . --script res://tests/test_cekirdek.gd` (21/21)
+- Testler: `godot --headless --path . --script res://tests/test_cekirdek.gd` (32/32)
 - Profiller: `--script res://tests/profil.gd` (tek kişi), `-- --iki` (iki kişi)
 - Otomatik tur: `-- --oto=ekran | perf | yayin`
 
@@ -23,6 +23,8 @@ godot --path "D:\Claude Code\oyunlar\gece-vagonu"
 - Sürü arkadan koşar. Tren yavaşsa zombiler son vagona yapışıp vurur, sonra çatıya tırmanır. Tren hızlanınca yapışanlar düşer.
 - Her vagon ve yolcu treni ağırlaştırır. Son vagon elle ayrılırsa tren hafifler ve yolcular öne geçer; vagon kırılırsa yolcuları kaybolur.
 - Mermi bitince tekme atılır: çatıdaki zombi trenden düşer.
+- **Tünel (0.2.0):** `tuneller`, `_tunel_adim`. Çatıdaki zombi 5 hasar alır (iri kalır), ayakta duran oyuncu 18; eğilen ya da kürek atan zarar görmez. İlk yolda hep 1 tünel var.
+- **Hatlar (0.2.0):** `S.HAT`: ova, dağ, tipi, köy. İstasyonda ikisi sunulur, Q ile seçilir.
 - 5 istasyon. İstasyonda tamir, mermi, kömür, ilk yardım ve 3 tür vagon satılır, yeni yolcular biner.
 - Son ayakta gökyüzü şafağa döner.
 - Aynı klavyede iki kişi (biri makinist, biri nişancı). En iyi sonuç ve ayarlar kaydedilir.
@@ -31,14 +33,10 @@ godot --path "D:\Claude Code\oyunlar\gece-vagonu"
 
 - 1280×720: 5 vagon ve 41 zombiyle 60 FPS, %95 kare 16,7 ms, 40 MB. Çam katmanı `draw_primitive`'e geçince 48 FPS'ten 60 FPS'e çıktı.
 - 960×540 okunur.
-- Profiller (tohum 5, botlar):
-  - Tek kişi: 8 profilden 5'i kazandı (14–17 dk). Acemi 5 dk'da, hikaye ve sıradan 10–12 dk'da kaybetti.
-  - İki kişi: 8 profilden 6'sı kazandı (10–12 dk).
-  - En uzun sakin aralık: tek kişide 32 sn, iki kişide 38 sn.
+- Profiller 0.2.0 (tek kişi botlar): tohum 5 ve 8'de görülen 15 oyunun 7'si zafer (14–17 dk). Acemi 5 dk'da, sıradan 9–14 dk'da kaybediyor; 0.1.1 ile yakın.
 
 ## Denenmeyen / bilinen eksik
 
 - İnsan eliyle oynanmadı (fare nişanı, gerçek tuşlar ve iki kişilik klavye çakışması denenmedi). Ses kulakla dinlenmedi.
-- Web dışa aktarımı yapılmadı (export_presets ana oturumda).
-- Oyun kolu desteği yok. İçerik az: tek zombi seti, tek hat, 3 vagon türü.
+- Gerçek oyun koluyla denenmedi. İçerik az: tek zombi seti, 3 vagon türü.
 - Zayıf cihazda ölçülmedi.

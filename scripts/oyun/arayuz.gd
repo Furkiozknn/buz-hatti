@@ -16,6 +16,8 @@ var _menu_kutu: VBoxContainer
 var _dukkan: PanelContainer
 var _dukkan_dugme := {}
 var _kalkis: Button
+var _hat_dugme: Array = []
+var _dukkan_imlec := -1        # oyun koluyla gezilen satır (-1: kapalı)
 var _dukkan_bilgi: Label
 var _banner: Label
 var _banner_alt: Label
@@ -171,11 +173,11 @@ func _dukkan_kur() -> void:
 	_dukkan.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
 	_dukkan.offset_left = -500
 	_dukkan.offset_right = -20
-	_dukkan.offset_top = -200
-	_dukkan.offset_bottom = 260
+	_dukkan.offset_top = -244
+	_dukkan.offset_bottom = 268
 	kok.add_child(_dukkan)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 6)
+	v.add_theme_constant_override("separation", 5)
 	_dukkan.add_child(v)
 	var bas := _etiket("İSTASYON", 30, P.FENER)
 	v.add_child(bas)
@@ -185,17 +187,34 @@ func _dukkan_kur() -> void:
 	for i in DUKKAN_SIRA.size():
 		var ne: String = DUKKAN_SIRA[i]
 		var b := _dugme("")
-		b.custom_minimum_size = Vector2(430, 38)
+		b.custom_minimum_size = Vector2(430, 34)
 		b.add_theme_font_size_override("font_size", 18)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.pressed.connect(func(): secim.emit("satin:" + ne))
 		v.add_child(b)
 		_dukkan_dugme[ne] = b
+	for i in 2:
+		var hb := _dugme("")
+		hb.custom_minimum_size = Vector2(430, 34)
+		hb.add_theme_font_size_override("font_size", 16)
+		hb.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		hb.clip_text = true
+		hb.pressed.connect(func(): secim.emit("hat:%d" % i))
+		v.add_child(hb)
+		_hat_dugme.append(hb)
 	_kalkis = _dugme("Boşluk: Yola çık")
 	_kalkis.custom_minimum_size = Vector2(430, 46)
 	_kalkis.pressed.connect(func(): secim.emit("kalkis"))
 	v.add_child(_kalkis)
 	_dukkan.visible = false
+
+func dukkan_gez(yon: int) -> void:
+	_dukkan_imlec = posmod(_dukkan_imlec + yon, DUKKAN_SIRA.size() + 1) if _dukkan_imlec >= 0 else 0
+
+func dukkan_secimi() -> String:
+	if _dukkan_imlec >= 0 and _dukkan_imlec < DUKKAN_SIRA.size():
+		return "satin:" + DUKKAN_SIRA[_dukkan_imlec]
+	return "kalkis" if _dukkan_imlec == DUKKAN_SIRA.size() else "bos"
 
 func _dukkan_guncelle() -> void:
 	var acik: bool = d != null and d.durum == "istasyon" and not _menu.visible
@@ -215,9 +234,22 @@ func _dukkan_guncelle() -> void:
 		if ne == "komur" and d.komur >= S.KOMUR_MAX:
 			olmaz = true
 		b.disabled = olmaz
+		if _dukkan_imlec == i:
+			b.text = "> " + b.text
+	for i in _hat_dugme.size():
+		var hb: Button = _hat_dugme[i]
+		hb.visible = i < d.hat_secenek.size()
+		if not hb.visible:
+			continue
+		var h: Dictionary = S.HAT[d.hat_secenek[i]]
+		var bu: bool = i == d.hat_secili
+		hb.text = "%s %s: %s" % ["Q  [x]" if bu else "Q  [  ]", h["ad"], h["bilgi"]]
+		hb.add_theme_color_override("font_color", P.FENER if bu else P.SOLUK)
 	if d.cati_temiz():
 		_kalkis.text = "Boşluk: Yola çık (sonraki: %s)" % S.ISTASYON_ADLARI[mini(d.ayak + 1, S.ISTASYONLAR.size() - 1)]
 		_kalkis.disabled = false
+		if _dukkan_imlec == DUKKAN_SIRA.size():
+			_kalkis.text = "> " + _kalkis.text
 	else:
 		_kalkis.text = "Önce çatıdaki zombileri temizle"
 		_kalkis.disabled = true
@@ -308,6 +340,9 @@ func _hud_ciz() -> void:
 		for k in S.ISTASYONLAR.size():
 			var sx: float = rx + rw * float(S.ISTASYONLAR[k]) / son
 			hud.draw_circle(Vector2(sx, 44), 6, P.FENER if k < d.ayak or (k == d.ayak and d.durum != "yol") else P.SOLUK)
+		for t in d.tuneller:
+			var t1: float = rx + rw * float(t["bas"]) / son
+			hud.draw_rect(Rect2(t1 - 2.0, 37, 6, 14), P.TREN_SIYAH if t["bitti"] else P.KOTU)
 		var tx: float = rx + rw * clampf(d.yol / son, 0, 1)
 		hud.draw_rect(Rect2(tx - 7, 36, 14, 10), P.TREN)
 		var kalan: float = d.istasyona_kalan()
@@ -337,6 +372,15 @@ func _hud_ciz() -> void:
 			_yaz(Vector2(px + 44, py + 53), "dolduruluyor", 13, P.SOLUK)
 		if o["durum"] == "yerde":
 			_yaz(Vector2(px + 44, py + 53), "YERDE: arkadaşın kaldırsın", 13, P.KOTU, HORIZONTAL_ALIGNMENT_LEFT, 206)
+		# tünel ağzı bu oyuncuya yaklaşıyor
+		if o["durum"] == "ayakta" and sahne != null and d.durum == "yol":
+			var tk: float = d.tunele_kalan(float(o["x"]))
+			if tk < maxf(24.0, d.hiz * 2.6) and not o["kurek"]:
+				var tp: Vector2 = sahne.ekran(float(o["x"]), S.CATI + 3.5)
+				var ts := "S" if i == 0 else "Aşağı ok"
+				var tm := "%s basılı: EĞİL  %d m" % [ts, int(tk)] if tk > 0.0 else ("eğik kal" if o["egik"] else "%s: EĞİL!" % ts)
+				tp.x = clampf(tp.x, 140.0, ek.x - 140.0)
+				_yaz(tp + Vector2(-140, 0), tm, 20, P.IYI if o["egik"] else P.KOTU, HORIZONTAL_ALIGNMENT_CENTER, 280)
 		# bağlamsal ipucu
 		if o["durum"] == "ayakta" and sahne != null:
 			var tur: String = d.etkilesim_turu(i)

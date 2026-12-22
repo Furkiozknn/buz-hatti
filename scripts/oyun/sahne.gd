@@ -110,6 +110,12 @@ func olay(e: Dictionary) -> void:
 					"t": 0.0, "omur": 0.9, "renk": P.FENER if i % 3 == 0 else P.METAL, "boy": 3.0})
 		"vuruldu":
 			_sars(3.0)
+		"tunel_carpti":
+			_sars(9.0)
+			var tp := E(float(d.oyuncular[int(e["o"])]["x"]), S.CATI + 1.6)
+			for i in 10:
+				_parca.append({"p": tp, "v": Vector2(_rng.randf_range(-260, 20), _rng.randf_range(-160, 60)), "t": 0.0, "omur": 0.6,
+					"renk": P.FENER if i % 2 else P.METAL_ACIK, "boy": 3.0})
 		"dustu_oyuncu":
 			_sars(6.0)
 		"dustu":
@@ -220,6 +226,7 @@ func _draw() -> void:
 	_istasyonlar()
 	_ray(ek, kay)
 	_direkler(ek, kay)
+	_tuneller(false)
 	# yandaki (raydan uzak) zombiler önce, koyu
 	for z in d.zombiler:
 		if z["durum"] == "yan":
@@ -236,6 +243,7 @@ func _draw() -> void:
 			_zombi(z, false)
 	for i in d.oyuncular.size():
 		_oyuncu(i)
+	_tuneller(true)
 	for iz in _izler:
 		var a := E((iz["a"] as Vector2).x, (iz["a"] as Vector2).y)
 		var b := E((iz["b"] as Vector2).x, (iz["b"] as Vector2).y)
@@ -245,7 +253,15 @@ func _draw() -> void:
 		draw_rect(Rect2((p["p"] as Vector2) - Vector2.ONE * float(p["boy"]) * 0.5, Vector2.ONE * float(p["boy"])), Color(p["renk"], a))
 	# önde çam siluetleri (derinlik) ve kar
 	_camlar(ek, kay * 28.0, ek.y + 30.0, 1.9, Color(P.CAM, 0.92), 3.0)
+	var tipi: bool = d.hat == "tipi" and d.durum == "yol"
+	if tipi:
+		draw_rect(Rect2(-20, -20, ek.x + 40, ek.y + 40), Color(P.KAR, 0.16))
 	for k in _kar:
+		if tipi:
+			draw_line(Vector2(k.x, k.y), Vector2(k.x + 26.0 * k.z, k.y - 5.0 * k.z), Color(1, 1, 1, 0.5 * k.z), 1.0 + k.z)
+			continue
+		if _tunelde_ekran(k.x, k.y):
+			continue
 		draw_rect(Rect2(k.x, k.y, 2.0 * k.z + 1.0, 2.0 * k.z + 1.0), Color(1, 1, 1, 0.35 + 0.45 * k.z))
 
 func _yukseklik(u: float, olc: float) -> float:
@@ -323,6 +339,35 @@ func _direkler(ek: Vector2, kay: float) -> void:
 			draw_polyline(PackedVector2Array([onceki + Vector2(0, 4), orta, tepe + Vector2(0, 4)]), Color(P.TREN_SIYAH, 0.7), 1.0)
 		onceki = tepe
 		i += 1.0
+
+func _tunelde_ekran(px: float, py: float) -> bool:
+	return py > zemin_y - (S.CATI + S.TUNEL_TAVAN) * olcek and d.tunelde((px - ox) / olcek)
+
+## Tünel kesiti: önce tepe ve karanlık iç (trenin arkasında), sonra alçak tavan (herkesin önünde).
+func _tuneller(on: bool) -> void:
+	var tavan: float = S.CATI + S.TUNEL_TAVAN
+	for t in d.tuneller:
+		var x1: float = float(t["bas"]) - d.yol
+		var x2: float = float(t["son"]) - d.yol
+		if x2 + 26.0 < d.arka() - 70.0 or x1 - 20.0 > 20.0:
+			continue
+		if not on:
+			draw_colored_polygon(PackedVector2Array([E(x1 - 13.0, 0.0), E(x1 - 6.0, 5.6), E(x1, 8.2), E(x2, 8.2), E(x2 + 6.0, 5.6), E(x2 + 13.0, 0.0)]), P.DAG)
+			draw_polyline(PackedVector2Array([E(x1 - 13.0, 0.1), E(x1 - 6.0, 5.7), E(x1, 8.3)]), P.DAG_KAR, olcek * 0.35)
+			draw_polyline(PackedVector2Array([E(x2, 8.3), E(x2 + 6.0, 5.7), E(x2 + 13.0, 0.1)]), P.DAG_KAR, olcek * 0.35)
+			draw_rect(Rect2(E(x1, tavan), Vector2((x2 - x1) * olcek, tavan * olcek)), P.TREN_SIYAH)
+			var lx := x1 + 5.0
+			while lx < x2 - 2.0:
+				draw_rect(Rect2(E(lx, 3.4), Vector2(olcek * 0.3, olcek * 0.45)), P.FENER.darkened(0.25))
+				lx += 9.0
+			continue
+		var orta := (x1 + x2) * 0.5
+		draw_colored_polygon(PackedVector2Array([E(x1, tavan), E(x1, 8.2), E(x1 + 4.0, 9.6), E(orta, 11.4), E(x2 - 4.0, 9.8), E(x2, 8.2), E(x2, tavan)]), P.DAG.lightened(0.05))
+		draw_polyline(PackedVector2Array([E(x1, 8.3), E(x1 + 4.0, 9.7), E(orta, 11.5), E(x2 - 4.0, 9.9), E(x2, 8.3)]), P.DAG_KAR, olcek * 0.4)
+		draw_rect(Rect2(E(x1, tavan + 0.35), Vector2((x2 - x1) * olcek, olcek * 0.35)), P.METAL)
+		for kx in [x1, x2]:   # ağız taşları ve uyarı lambası
+			draw_rect(Rect2(E(kx - 0.45, tavan + 1.2), Vector2(olcek * 0.9, olcek * 1.2)), P.METAL_ACIK)
+			draw_circle(E(kx, tavan + 1.6), olcek * 0.24, P.KOTU if fmod(d.zaman, 0.5) < 0.3 else P.TREN_SIYAH)
 
 func _istasyonlar() -> void:
 	for k in S.ISTASYONLAR.size():
@@ -520,6 +565,13 @@ func _oyuncu(i: int) -> void:
 	if o["durum"] == "yerde":
 		draw_line(ayak + Vector2(-0.8 * olcek, -3), ayak + Vector2(0.8 * olcek, -3), koyu, 0.4 * olcek)
 		draw_circle(ayak + Vector2(0.9 * olcek, -4), 0.22 * olcek, renk)
+		return
+	if o["egik"] or (o["kurek"] and d.tunelde(x)):
+		var ey: float = o["yon"]
+		draw_line(ayak + Vector2(-0.35 * ey * olcek, -0.12 * olcek), ayak + Vector2(0.35 * ey * olcek, -0.12 * olcek), P.TREN_SIYAH, 0.22 * olcek)
+		draw_line(ayak + Vector2(-0.3 * ey * olcek, -0.4 * olcek), ayak + Vector2(0.3 * ey * olcek, -0.6 * olcek), renk, 0.5 * olcek)
+		draw_circle(ayak + Vector2(0.55 * ey * olcek, -0.6 * olcek), 0.22 * olcek, P.KAR.lerp(P.FENER, 0.25))
+		draw_rect(Rect2(ayak + Vector2(0.55 * ey - 0.25, -0.9) * olcek, Vector2(0.5, 0.16) * olcek), koyu)
 		return
 	var yon: float = o["yon"]
 	var n: Vector2 = o["nisan"]
