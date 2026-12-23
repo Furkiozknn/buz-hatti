@@ -4,6 +4,7 @@ extends Node2D
 
 const S = preload("res://scripts/sim/sabit.gd")
 const Kayit = preload("res://scripts/oyun/kayit.gd")
+const TrenAg = preload("res://scripts/oyun/tren_ag.gd")
 const P = preload("res://scripts/oyun/palet.gd")
 
 var d
@@ -23,7 +24,17 @@ var _izler: Array = []          # {a, b, t}
 var _parca: Array = []          # {p, v, t, omur, renk, boy}  (ekran koordinatı)
 var _buhar: Array = []          # {x, y, t, r} tren çerçevesinde
 var _cesetler: Array = []       # {x, y, vy, t, tur, don}
-var _kar: Array = []
+var _arka: Node2D               # gök, dağ, çam, kar zemini, ray: kalıcı ağ (manzara.gd)
+var _on: Node2D                 # önde çam ve yağan kar
+var _manzara: ShaderMaterial
+var _tren_dugum: Node2D         # trenin gövdesi: kalıcı ağ (tren_ag.gd)
+var _tren_m: ShaderMaterial
+var _tren_imza: Array = []
+var _tren_ag: ArrayMesh
+var _ustte: Node2D              # trenin önündeki her şey
+var _akis := 0.0
+var _yagis := 0.0
+var _duman: Texture2D
 var _parlama: Dictionary = {}   # zombi id → kalan süre
 var _namlu: Array = []          # {p, t}
 var _taret_yon: Dictionary = {} # vagon index → açı
@@ -37,20 +48,43 @@ var _rng := RandomNumberGenerator.new()
 func _ready() -> void:
 	_rng.seed = 5
 	_isik_doku = _radyal(Color(1, 1, 1, 1), Color(1, 1, 1, 0))
+	_duman = _radyal(Color(1, 1, 1, 1), Color(1, 1, 1, 0), 0.72)
+	_manzara = ShaderMaterial.new()
+	_manzara.shader = preload("res://scripts/oyun/manzara.gdshader")
+	var mz = preload("res://scripts/oyun/manzara.gd").new()
+	_arka = _ag_dugum(mz.arka(), _manzara)
+	_arka.show_behind_parent = true
+	_tren_m = ShaderMaterial.new()
+	_tren_m.shader = preload("res://scripts/oyun/tren.gdshader")
+	_tren_dugum = Node2D.new()
+	_tren_dugum.material = _tren_m
+	_tren_dugum.draw.connect(func() -> void:
+		if _tren_ag != null:
+			_tren_dugum.draw_mesh(_tren_ag, null))
+	add_child(_tren_dugum)
+	_ustte = Node2D.new()
+	add_child(_ustte)
+	_ustte.draw.connect(_ust_ciz)
+	_on = _ag_dugum(mz.on(), _manzara)
 	_isik = Node2D.new()
 	var m := CanvasItemMaterial.new()
 	m.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	_isik.material = m
 	add_child(_isik)
 	_isik.draw.connect(_isik_ciz)
-	for i in 140:
-		_kar.append(Vector3(_rng.randf() * 1400.0, _rng.randf() * 760.0, _rng.randf_range(0.4, 1.0)))
 
-func _radyal(ic: Color, dis: Color) -> Texture2D:
+func _ag_dugum(ag: ArrayMesh, m: Material) -> Node2D:
+	var n := Node2D.new()
+	n.material = m
+	n.draw.connect(func() -> void: n.draw_mesh(ag, null))
+	add_child(n)
+	return n
+
+func _radyal(ic: Color, dis: Color, dolgun := 0.35) -> Texture2D:
 	var g := Gradient.new()
 	g.set_color(0, ic)
 	g.set_color(1, dis)
-	g.add_point(0.35, Color(ic, 0.35))
+	g.add_point(0.35, Color(ic, dolgun))
 	var t := GradientTexture2D.new()
 	t.gradient = g
 	t.fill = GradientTexture2D.FILL_RADIAL
@@ -70,6 +104,7 @@ func kur(dunya) -> void:
 	_namlu.clear()
 	_taret_yon.clear()
 	olcek = _hedef_olcek()
+	_tren_imza = []
 
 func _hedef_olcek() -> float:
 	var ek := get_viewport_rect().size
@@ -190,18 +225,53 @@ func _process(delta: float) -> void:
 		c["don"] = minf(PI * 0.5, float(c["don"]) + delta * 5.0)
 		if float(c["x"]) < d.arka() - 60.0 or float(c["t"]) > 12.0:
 			_cesetler.remove_at(i)
-	for i in _kar.size():
-		var k: Vector3 = _kar[i]
-		k.x -= (hiz * olcek * 0.7 * k.z + 30.0) * delta
-		k.y += (40.0 + 50.0 * k.z) * delta
-		if k.x < -10.0:
-			k.x += ek.x + 20.0
-		if k.y > ek.y + 5.0:
-			k.y = -5.0
-			k.x = _rng.randf() * (ek.x + 200.0)
-		_kar[i] = k
+	_akis += hiz * olcek * 0.7 * delta
+	_yagis += delta
+	_manzara_guncelle(ek)
+	_tren_guncelle()
+	_ustte.queue_redraw()
 	queue_redraw()
 	_isik.queue_redraw()
+
+func _manzara_guncelle(ek: Vector2) -> void:
+	var g := _gok_renk()
+	var m := _manzara
+	m.set_shader_parameter("ekran", ek)
+	m.set_shader_parameter("zy", zemin_y)
+	m.set_shader_parameter("ol", olcek)
+	m.set_shader_parameter("kay", d.yol)
+	m.set_shader_parameter("zaman", d.zaman)
+	m.set_shader_parameter("akis", _akis)
+	m.set_shader_parameter("yagis", _yagis)
+	m.set_shader_parameter("gok_ust", g[0])
+	m.set_shader_parameter("gok_alt", g[1])
+	m.set_shader_parameter("cam", 0.0 if cam_kapali else 1.0)
+	m.set_shader_parameter("tipi", 1.0 if d.hat == "tipi" and d.durum == "yol" else 0.0)
+	var t := [1e6, 1e6, 1e6, 1e6]            # tünelde kar yağmaz
+	var n := 0
+	for q in d.tuneller:
+		var x1: float = ox + (float(q["bas"]) - d.yol) * olcek
+		var x2: float = ox + (float(q["son"]) - d.yol) * olcek
+		if x2 > 0.0 and x1 < ek.x and n < 4:
+			t[n] = x1
+			t[n + 1] = x2
+			n += 2
+	m.set_shader_parameter("tunel", Vector4(t[0], t[1], t[2], t[3]))
+	m.set_shader_parameter("tunel_y", zemin_y - (S.CATI + S.TUNEL_TAVAN) * olcek)
+
+func _tren_guncelle() -> void:
+	var im := [d.loko, d.vagonlar.size(), d.arka()]
+	for v in d.vagonlar:
+		var oran: float = float(v["can"]) / float(v["can_max"])
+		im.append_array([v["tur"], ceil(float(v["yolcu"]) / 1.5), oran < 0.6, oran < 0.3])
+	if im != _tren_imza:
+		_tren_imza = im
+		_tren_ag = TrenAg.new().kur(d)
+		_tren_dugum.queue_redraw()
+	_tren_dugum.position = E(0.0, 0.0)
+	_tren_dugum.scale = Vector2.ONE * (olcek / TrenAg.B)
+	_tren_m.set_shader_parameter("don", fmod(d.yol / 0.48, TAU))
+	_tren_m.set_shader_parameter("dy", _sallanti() * TrenAg.B)
 
 # --- çizim ---
 func _gok_renk() -> Array:
@@ -213,29 +283,8 @@ func _draw() -> void:
 		return
 	_k = Kayit.new(self)               # hepsi tek çizimde toplanır (bkz. kayit.gd)
 	var ek := get_viewport_rect().size
-	var g := _gok_renk()
-	var ust: Color = g[0]
-	var alt: Color = g[1]
-	_k.draw_polygon(PackedVector2Array([Vector2(-20, -20), Vector2(ek.x + 20, -20), Vector2(ek.x + 20, zemin_y), Vector2(-20, zemin_y)]),
-		PackedColorArray([ust, ust, alt, alt]))
-	# ay ve yıldızlar
-	var ay := Vector2(ek.x * 0.36, ek.y * 0.3)
-	_k.draw_circle(ay, 24.0, P.AY)
-	_k.draw_circle(ay + Vector2(-7, 5), 5.0, P.AY.darkened(0.08))
-	_k.draw_circle(ay + Vector2(8, -6), 3.5, P.AY.darkened(0.08))
-	for i in 50:
-		var sx := fmod(i * 197.3, ek.x)
-		var sy := fmod(i * 83.7, zemin_y * 0.55)
-		_k.draw_rect(Rect2(sx, sy, 2, 2), Color(1, 1, 1, 0.25 + 0.2 * sin(d.zaman * 2.0 + i)))
 	var kay: float = d.yol
-	_dag(ek, kay * 0.6, 0.009, zemin_y - 110.0, 170.0, P.DAG.lerp(alt, 0.5), P.DAG_KAR.lerp(alt, 0.35))
-	_dag(ek, kay * 2.2, 0.014, zemin_y - 30.0, 120.0, P.DAG, P.DAG_KAR)
-	_camlar(ek, kay * 7.0, zemin_y - 8.0, 0.75, P.CAM_ACIK)
-	# zemin
-	_k.draw_rect(Rect2(-20, zemin_y - 6.0, ek.x + 40, ek.y - zemin_y + 30), P.KAR_GOLGE)
-	_k.draw_rect(Rect2(-20, zemin_y + 0.35 * olcek, ek.x + 40, ek.y), P.KAR)
 	_istasyonlar()
-	_ray(ek, kay)
 	_direkler(ek, kay)
 	_tuneller(false)
 	# yandaki (raydan uzak) zombiler önce, koyu
@@ -248,6 +297,13 @@ func _draw() -> void:
 		if z["durum"] == "kos" or z["durum"] == "carp":
 			_zombi(z, false)
 	_buhar_ciz()
+	_k.bas(self)
+
+## Trenin önünde kalanlar.
+func _ust_ciz() -> void:
+	if d == null:
+		return
+	_k = Kayit.new(_ustte)
 	_tren()
 	for z in d.zombiler:
 		if z["durum"] == "tirman" or z["durum"] == "cati":
@@ -264,76 +320,7 @@ func _draw() -> void:
 	for p in _parca:
 		var a := 1.0 - float(p["t"]) / float(p["omur"])
 		_k.draw_rect(Rect2((p["p"] as Vector2) - Vector2.ONE * float(p["boy"]) * 0.5, Vector2.ONE * float(p["boy"])), Color(p["renk"], a))
-	# önde çam siluetleri (derinlik) ve kar
-	_camlar(ek, kay * 28.0, ek.y + 30.0, 1.9, Color(P.CAM, 0.92), 3.0)
-	var tipi: bool = d.hat == "tipi" and d.durum == "yol"
-	if tipi:
-		_k.draw_rect(Rect2(-20, -20, ek.x + 40, ek.y + 40), Color(P.KAR, 0.16))
-	for k in _kar:
-		if tipi:
-			_k.draw_line(Vector2(k.x, k.y), Vector2(k.x + 26.0 * k.z, k.y - 5.0 * k.z), Color(1, 1, 1, 0.5 * k.z), 1.0 + k.z)
-			continue
-		if _tunelde_ekran(k.x, k.y):
-			continue
-		_k.draw_rect(Rect2(k.x, k.y, 2.0 * k.z + 1.0, 2.0 * k.z + 1.0), Color(1, 1, 1, 0.35 + 0.45 * k.z))
-	_k.bas(self)
-
-func _yukseklik(u: float, olc: float) -> float:
-	# yumuşak tepeler + seyrek sivri zirveler
-	var a := sin(u * olc) * 0.55 + sin(u * olc * 1.9 + 1.7) * 0.3
-	var zirve := pow(maxf(0.0, sin(u * olc * 0.7 + 0.5)), 6.0) * 0.6
-	return a + zirve
-
-func _dag(ek: Vector2, kay: float, olc: float, taban: float, yuk: float, renk: Color, tepe: Color) -> void:
-	# önce kar renginde tüm dağ, sonra zirvelerde aşağı kaydırılmış gövde: kar örtüsü yalnız tepelerde kalır
-	var ust := PackedVector2Array()
-	var govde := PackedVector2Array()
-	var esik := taban - yuk * 0.62
-	var x := -20.0
-	while x <= ek.x + 40.0:
-		var y := taban - (0.45 + 0.5 * _yukseklik(x + kay, olc)) * yuk
-		ust.append(Vector2(x, y))
-		govde.append(Vector2(x, y + maxf(0.0, esik - y) * 0.75))
-		x += 10.0
-	for p in [ust, govde]:
-		p.append(Vector2(ek.x + 40.0, zemin_y))
-		p.append(Vector2(-20.0, zemin_y))
-	_k.draw_colored_polygon(ust, tepe)
-	_k.draw_colored_polygon(govde, renk)
-
-func _camlar(ek: Vector2, kay: float, taban: float, boy: float, renk: Color, seyrek: float = 1.0) -> void:
-	if cam_kapali:
-		return
-	var renkler := PackedColorArray([renk, renk, renk])
-	var bos_uv := PackedVector2Array()
-	var ara := 26.0 * seyrek
-	var bas := floorf(kay / ara)
-	var i := bas
-	while (i * ara - kay) < ek.x + 60.0:
-		var h := fmod(absf(sin(i * 12.9898) * 43758.5453), 1.0)
-		if seyrek > 1.0 and h < 0.55:
-			i += 1.0
-			continue
-		var x := i * ara - kay + h * 10.0
-		var y := taban
-		var b := (34.0 + h * 26.0) * boy
-		var w := b * 0.32
-		for k in 3:
-			var kk := float(k)
-			var g := w * (1.0 - kk * 0.22)
-			var ty := y - b * kk * 0.28
-			_k.draw_primitive(PackedVector2Array([Vector2(x - g, ty), Vector2(x + g, ty), Vector2(x, y - b * (0.45 + kk * 0.28))]), renkler, bos_uv)
-		i += 1.0
-
-func _ray(ek: Vector2, kay: float) -> void:
-	var y := zemin_y
-	var ara := 1.3 * olcek
-	var off := fmod(kay * olcek, ara)
-	var x := -off
-	while x < ek.x + ara:
-		_k.draw_rect(Rect2(x, y - 2.0, olcek * 0.55, 5.0), P.TRAVERS)
-		x += ara
-	_k.draw_line(Vector2(-20, y - 3.0), Vector2(ek.x + 20, y - 3.0), P.RAY, 3.0)
+	_k.bas(_ustte)
 
 func _direkler(ek: Vector2, kay: float) -> void:
 	var ara := 42.0
@@ -353,9 +340,6 @@ func _direkler(ek: Vector2, kay: float) -> void:
 			_k.draw_polyline(PackedVector2Array([onceki + Vector2(0, 4), orta, tepe + Vector2(0, 4)]), Color(P.TREN_SIYAH, 0.7), 1.0)
 		onceki = tepe
 		i += 1.0
-
-func _tunelde_ekran(px: float, py: float) -> bool:
-	return py > zemin_y - (S.CATI + S.TUNEL_TAVAN) * olcek and d.tunelde((px - ox) / olcek)
 
 ## Tünel kesiti: önce tepe ve karanlık iç (trenin arkasında), sonra alçak tavan (herkesin önünde).
 func _tuneller(on: bool) -> void:
@@ -415,106 +399,35 @@ func _istasyonlar() -> void:
 func _buhar_ciz() -> void:
 	if buhar_kapali:
 		return
+	_k.bas(self)
 	for b in _buhar:
-		var a := clampf(1.0 - float(b["t"]) / 3.0, 0.0, 1.0)
-		_k.draw_circle(E(float(b["x"]), float(b["y"])), float(b["r"]) * olcek, Color(P.BUHAR, a * 0.55))
+		var y := float(b["t"]) / 3.0
+		var a := clampf(1.0 - y, 0.0, 1.0)
+		var r := float(b["r"]) * olcek * 1.25
+		var renk: Color = P.BUHAR.lerp(P.FENER, 0.3 * maxf(0.0, 1.0 - y * 5.0) * d.basinc)
+		draw_texture_rect(_duman, Rect2(E(float(b["x"]), float(b["y"])) - Vector2(r, r), Vector2(r, r) * 2.0), false, Color(renk, a * 0.7))
 
 func _sallanti() -> float:
 	return sin(d.yol * 1.9) * 0.04 + sin(d.yol * 0.7) * 0.03 if d.hiz > 0.5 else 0.0
 
+## Trenin gövdesi kalıcı ağda; burada yalnız değişen parçalar var: ateş, far, taret namlusu, can çubukları.
 func _tren() -> void:
 	var dy := _sallanti()
-	# vagonlar
 	for i in d.vagonlar.size():
-		_vagon(i, dy)
-	# lokomotif
-	var ar := -S.LOKO_BOY
-	_tekerler(ar + 1.0, -0.6, dy)
-	var k1 := E(ar, S.CATI + dy)
-	var k2 := E(-4.5, 0.9 + dy)
-	_k.draw_rect(Rect2(k1, k2 - k1), P.LOKO[d.loko][0])            # kabin
-	_k.draw_rect(Rect2(E(ar - 0.2, S.CATI + 0.3 + dy), Vector2((3.9) * olcek, 0.3 * olcek)), P.TREN_SIYAH)
-	var ates: float = 0.55 + 0.45 * d.basinc
-	_k.draw_rect(Rect2(E(-7.2, 2.7 + dy), Vector2(1.6 * olcek, 1.0 * olcek)), P.PENCERE.lerp(P.FENER, 0.5) * Color(ates, ates, ates, 1))
-	var b1 := E(-4.5, 2.9 + dy)
-	var b2 := E(-0.4, 1.0 + dy)
-	_k.draw_rect(Rect2(b1, b2 - b1), P.TREN_SIYAH)                 # kazan
-	_k.draw_rect(Rect2(b1 + Vector2(0, olcek * 0.3), Vector2(b2.x - b1.x, olcek * 0.25)), P.LOKO[d.loko][1])
-	_k.draw_rect(Rect2(E(-1.6, 4.4 + dy), Vector2(0.8 * olcek, 1.5 * olcek)), P.TREN_SIYAH)   # baca
-	_k.draw_rect(Rect2(E(-1.8, 4.6 + dy), Vector2(1.2 * olcek, 0.3 * olcek)), P.TREN_KOYU)
-	_k.draw_circle(E(-3.0, 3.0 + dy), olcek * 0.45, P.TREN_KOYU)                              # dom
-	match d.loko:
-		"ruzgar":   # sivri burun
-			_k.draw_colored_polygon(PackedVector2Array([E(-0.4, 2.9 + dy), E(0.7, 1.9 + dy), E(-0.4, 1.0 + dy)]), P.LOKO[d.loko][0])
-		"kale":     # perçinli çelik levha
-			_k.draw_rect(Rect2(E(-4.3, 2.3 + dy), Vector2(3.8 * olcek, 1.2 * olcek)), P.LOKO[d.loko][0].darkened(0.25))
-			for n in 5:
-				_k.draw_circle(E(-4.0 + n * 0.8, 2.05 + dy), olcek * 0.08, P.LOKO[d.loko][1])
-		"simsek":   # kabinde yıldırım
-			_k.draw_colored_polygon(PackedVector2Array([E(-5.1, 2.7 + dy), E(-5.5, 1.8 + dy), E(-5.15, 1.8 + dy), E(-5.4, 1.1 + dy), E(-4.7, 2.0 + dy), E(-5.05, 2.0 + dy), E(-4.8, 2.7 + dy)]), P.PENCERE)
-	_k.draw_colored_polygon(PackedVector2Array([E(-0.4, 1.0 + dy), E(0.6, 0.2 + dy), E(-0.4, 0.2 + dy)]), P.METAL)  # mahmuz
-	_k.draw_circle(E(-0.2, 2.5 + dy), olcek * 0.32, P.METAL.lerp(P.FENER, fener))            # far
-	# yürüme yolu korkuluğu
-	_k.draw_line(E(-4.5, S.CATI + dy), E(-0.6, S.CATI + dy), P.METAL, 2.0)
-	_can_cubugu(-S.LOKO_BOY, 0.0, d.loko_can / d.loko_can_max, dy)
-
-func _tekerler(bas: float, son: float, dy: float) -> void:
-	var r := 0.48
-	var x := bas
-	var don: float = d.yol / r
-	while x <= son + 0.01:
-		var c := E(x, r)
-		_k.draw_circle(c, r * olcek, P.TREN_SIYAH)
-		_k.draw_arc(c, r * olcek * 0.8, 0, TAU, 14, P.METAL, 1.5)
-		for k in 3:
-			var a := -don + k * TAU / 3.0
-			_k.draw_line(c, c + Vector2(cos(a), sin(a)) * r * olcek * 0.8, P.METAL, 1.5)
-		x += 1.4
-
-func _vagon(i: int, dy: float) -> void:
-	var v: Dictionary = d.vagonlar[i]
-	var b: float = d.vagon_bas(i)
-	var a := b - S.VAGON_BOY
-	_tekerler(a + 0.9, a + 2.3, dy)
-	_tekerler(b - 2.3, b - 0.9, dy)
-	_k.draw_line(E(b, 1.2 + dy), E(b + S.ARALIK, 1.2 + dy), P.TREN_SIYAH, 4.0)   # kuplör
-	var p1 := E(a, S.CATI + dy)
-	var p2 := E(b, 0.9 + dy)
-	var tur: String = v["tur"]
-	var govde: Color = P.TREN if tur == "yolcu" else (P.METAL if tur == "taret" else P.METAL.darkened(0.35))
-	var oran: float = float(v["can"]) / float(v["can_max"])
-	_k.draw_rect(Rect2(p1, p2 - p1), govde)
-	_k.draw_rect(Rect2(E(a - 0.15, S.CATI + 0.2 + dy), Vector2((S.VAGON_BOY + 0.3) * olcek, 0.25 * olcek)), P.TREN_SIYAH)
-	_k.draw_rect(Rect2(E(a, 1.3 + dy), Vector2(S.VAGON_BOY * olcek, 0.15 * olcek)), P.TREN_KOYU)
-	match tur:
-		"yolcu":
-			for w in 4:
-				var wx := a + 0.6 + w * 1.6
-				var wp := E(wx, 2.9 + dy)
-				var dolu := w < int(ceil(float(v["yolcu"]) / 1.5))
-				_k.draw_rect(Rect2(wp, Vector2(1.1 * olcek, 1.0 * olcek)), P.PENCERE if dolu else P.TREN_KOYU)
-				if dolu:
-					_k.draw_circle(E(wx + 0.55, 2.25 + dy), olcek * 0.22, P.TREN_KOYU)
-					_k.draw_rect(Rect2(E(wx + 0.3, 2.05 + dy), Vector2(0.5 * olcek, 0.3 * olcek)), P.TREN_KOYU)
-		"taret":
+		var v: Dictionary = d.vagonlar[i]
+		var b: float = d.vagon_bas(i)
+		if v["tur"] == "taret":
 			var c := E(b - S.VAGON_BOY * 0.5, S.CATI + 0.5 + dy)
-			_k.draw_circle(c, olcek * 0.55, P.METAL_ACIK)
 			var ang: float = _taret_yon.get(i, PI)
-			var ucv := Vector2(cos(ang), -sin(ang))
-			_k.draw_line(c, c + ucv * olcek * 1.3, P.TREN_SIYAH, maxf(3.0, olcek * 0.22))
-			_k.draw_rect(Rect2(E(a + 0.5, 2.6 + dy), Vector2(6.0 * olcek, 0.35 * olcek)), P.TREN_SIYAH)
-		"zirh":
-			for r in 2:
-				for c2 in 6:
-					_k.draw_circle(E(a + 0.6 + c2 * 1.15, 1.7 + r * 1.1 + dy), olcek * 0.07, P.METAL_ACIK)
-			_k.draw_rect(Rect2(E(a + 1.0, 2.75 + dy), Vector2(5.0 * olcek, 0.18 * olcek)), P.PENCERE)
-	# hasar
-	if oran < 0.6:
-		var cat := Color(P.TREN_SIYAH, 0.9)
-		_k.draw_polyline(PackedVector2Array([E(a + 1.5, 3.0 + dy), E(a + 2.1, 2.3 + dy), E(a + 1.7, 1.6 + dy)]), cat, 2.0)
-	if oran < 0.3:
-		_k.draw_polyline(PackedVector2Array([E(b - 1.8, 3.1 + dy), E(b - 2.6, 2.4 + dy), E(b - 2.1, 1.4 + dy)]), Color(P.TREN_SIYAH, 0.9), 2.0)
-	_can_cubugu(a, b, oran, dy)
+			_k.draw_line(c, c + Vector2(cos(ang), -sin(ang)) * olcek * 1.3, P.TREN_SIYAH, maxf(3.0, olcek * 0.22))
+		_can_cubugu(b - S.VAGON_BOY, b, float(v["can"]) / float(v["can_max"]), dy)
+	var ates: float = 0.55 + 0.45 * d.basinc
+	var renk: Color = P.PENCERE.lerp(P.FENER, 0.5) * Color(ates, ates, ates, 1)
+	_k.draw_rect(Rect2(E(-7.2, 2.7 + dy), Vector2(1.6 * olcek, 1.0 * olcek)), renk)
+	_k.draw_rect(Rect2(E(-6.44, 2.7 + dy), Vector2(0.08 * olcek, 1.0 * olcek)), P.TREN_KOYU)
+	_k.draw_circle(E(-0.2, 2.5 + dy), olcek * 0.38, P.TREN_SIYAH)
+	_k.draw_circle(E(-0.2, 2.5 + dy), olcek * 0.3, P.METAL.lerp(P.FENER.lightened(0.35), fener))            # far
+	_can_cubugu(-S.LOKO_BOY, 0.0, d.loko_can / d.loko_can_max, dy)
 
 func _can_cubugu(a: float, b: float, oran: float, dy: float) -> void:
 	if oran >= 0.999:
@@ -659,8 +572,12 @@ func _isik_ciz() -> void:
 	_isik_at(ay, 150.0, Color(0.45, 0.55, 0.7, 0.35))
 	# far konisi
 	var far := E(-0.2, 2.5 + dy)
-	_isik.draw_colored_polygon(PackedVector2Array([far, far + Vector2(ek.x, -olcek * 3.0), far + Vector2(ek.x, olcek * 3.5)]),
-		Color(P.FENER, 0.10 * fener))
+	var koni := olcek * 16.0
+	var sar := Color(P.FENER, 0.34 * fener)
+	var bos := Color(P.FENER, 0.0)
+	for q in [[-0.24, 0.0], [0.0, 0.28]]:                  # ortası parlak, kenarı ve ucu sönük
+		_isik.draw_polygon(PackedVector2Array([far, far + Vector2(koni, koni * float(q[0])), far + Vector2(koni, koni * float(q[1]))]),
+			PackedColorArray([sar, bos, bos]))
 	_isik_at(far, olcek * 2.0, Color(P.FENER, 0.7 * fener))
 	# kabin ateşi: basınçla parlar
 	_isik_at(E(-6.4, 3.2 + dy), olcek * (2.0 + d.basinc * 2.0), Color(P.FENER, 0.25 + d.basinc * 0.35))

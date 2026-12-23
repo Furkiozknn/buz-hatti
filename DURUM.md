@@ -66,3 +66,12 @@ godot --path .
 
 ## v0.7.0 (23.12.2026)
 - Kısa ara sahneler: karlı hatta giriş, yol üstünde bir dönüm noktası ve yolculuğun iki sonu. Dokunuş ya da tuş hemen geçer; girişi menüdeki Hikâye düğmesi yeniden oynatır.
+
+## Görünüm mimarisi (v0.8.0)
+- Gök, yıldız, ay, dağ, çam, kar zemini, ray ve yağan kar iki kalıcı ağdır (`scripts/oyun/manzara.gd`); kayma, yağış ve renk `manzara.gdshader` içinde hesaplanır. Eskiden her karede GDScript'te kuruluyordu (tablette 15 ms).
+- Trenin gövdesi tek ağ (`tren_ag.gd`), yalnız vagon dizilişi, dolu pencere ya da hasar değişince yenilenir; tekerlekler `tren.gdshader` içinde döner. Ateş, far, taret namlusu ve can çubukları `sahne._tren` içinde her karede çizilir.
+- Gösterge dört bölüm (`sol`, `rota`, `alt`, `yazi`); her biri yalnız kendi içeriği değişince çizilir (`arayuz._hud_yenile`). Yeni bir değer gösterilecekse imzaya da eklenmeli.
+- Tablet (Galaxy Tab A7), oyun içi: 25'ten 54 kare/sn'ye, tam çözünürlükte.
+
+## v0.8.0 (23.12.2026)
+- Yeni görünüm: ay ışığı alan karlı dağlar, karlı çamlar, ayrıntılı vagon ve lokomotifler, yumuşak buhar ve far ışığı. Telefon ve tablette iki kat akıcı.

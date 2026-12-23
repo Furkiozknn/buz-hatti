@@ -11,6 +11,10 @@ var sahne
 var kok: Control
 var hud: Control
 var yazi_tipi: SystemFont
+var _bolum := {}               # ad → çizim düğümü
+var _imza := {}
+var _c: Control                 # o an çizilen bölüm
+var _suru := [0, 0, 0]          # arkada, yetişen, yapışan
 var _menu: PanelContainer
 var _menu_kutu: VBoxContainer
 var _dukkan: PanelContainer
@@ -38,8 +42,17 @@ func _ready() -> void:
 	hud = Control.new()
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.draw.connect(_hud_ciz)
 	kok.add_child(hud)
+	for ad in ["sol", "rota", "alt", "yazi"]:      # her bölüm yalnız kendi içeriği değişince çizilir
+		var c := Control.new()
+		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		c.draw.connect(func() -> void:
+			_c = c
+			if d != null and hud_acik:
+				call("_%s_ciz" % ad))
+		hud.add_child(c)
+		_bolum[ad] = c
 	_banner = _etiket("", 46, P.YAZI)
 	_banner.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	_banner.offset_top = 150
@@ -275,53 +288,87 @@ func _process(delta: float) -> void:
 	var sag := -520.0 if _dukkan.visible else 0.0
 	_banner.offset_right = sag
 	_banner_alt.offset_right = sag
-	hud.queue_redraw()
+	_hud_yenile()
 
-# --- gösterge ---
-func _yaz(p: Vector2, metin: String, boy: int, renk: Color, hiza := HORIZONTAL_ALIGNMENT_LEFT, gen := -1.0) -> void:
-	metin = tr(metin)
-	hud.draw_string_outline(yazi_tipi, p, metin, hiza, gen, boy, 5, Color(0.02, 0.03, 0.06, 0.85))
-	hud.draw_string(yazi_tipi, p, metin, hiza, gen, boy, renk)
-
-func _panel(r: Rect2) -> void:
-	hud.draw_rect(r, P.PANEL)
-	hud.draw_rect(r, Color(P.FENER, 0.35), false, 1.5)
-
-func _hud_ciz() -> void:
-	if d == null or not hud_acik:
+func _hud_yenile() -> void:
+	if d == null:
 		return
 	var ek := hud.size
-	# sol üst: basınç saati
-	_panel(Rect2(14, 14, 300, 118))
-	var c := Vector2(76, 82)
-	hud.draw_arc(c, 46, PI * 0.8, PI * 2.2, 32, Color(1, 1, 1, 0.15), 8)
-	var bas: float = d.basinc
-	var renk: Color = P.KOTU if bas < 0.3 else (P.FENER if bas < 0.6 else P.IYI)
-	hud.draw_arc(c, 46, PI * 0.8, PI * 0.8 + PI * 1.4 * bas, 32, renk, 8)
-	var ib := PI * 0.8 + PI * 1.4 * bas
-	hud.draw_line(c, c + Vector2(cos(ib), sin(ib)) * 38, P.YAZI, 3)
-	hud.draw_circle(c, 5, P.YAZI)
-	_yaz(Vector2(40, 124), "BASINÇ", 14, P.SOLUK, HORIZONTAL_ALIGNMENT_CENTER, 72)
-	_yaz(Vector2(140, 52), "%d km/sa" % int(d.hiz * 3.6), 26, P.YAZI)
-	var kr: float = float(d.komur) / S.KOMUR_MAX
-	_yaz(Vector2(140, 82), "Kömür %d" % d.komur, 18, P.KOTU if d.komur < 5 else P.YAZI)
-	hud.draw_rect(Rect2(140, 90, 160, 8), Color(0, 0, 0, 0.5))
-	hud.draw_rect(Rect2(140, 90, 160 * kr, 8), P.FENER)
-	_yaz(Vector2(140, 120), "Yük %.2f" % d.kutle(), 15, P.SOLUK)
-	# sürü uyarısı
-	var arkada := 0
-	var yetisen := 0
-	var yapisan := 0
+	var genel := [hud_acik, ek, d.durum, d.get_instance_id(), TranslationServer.get_locale()]
+	_suru_say()
+	var im := {
+		"sol": genel + [int(d.basinc * 90.0), int(d.hiz * 3.6), d.komur, int(d.kutle() * 100.0), d.hurda, d.mermi, d.yolcu_sayisi(), d.koltuk()] + _suru,
+		"rota": genel + [int(d.yol / S.ISTASYONLAR[-1] * 520.0), int(d.istasyona_kalan()), d.ayak],
+		"alt": genel + [dokunmatik],
+		"yazi": genel,
+	}
+	for t in d.tuneller:
+		im["rota"].append(t["bitti"])
+	var kayan: bool = ipucu_t > 0.0
+	im["yazi"].append(kayan)
+	for i in d.oyuncular.size():
+		var o: Dictionary = d.oyuncular[i]
+		im["alt"].append_array([int(o["can"]), o["sarjor"], float(o["dolum_t"]) > 0.0, o["durum"]])
+		if o["durum"] == "ayakta" and sahne != null:
+			var tur: String = d.etkilesim_turu(i)
+			var tk: float = d.tunele_kalan(float(o["x"]))
+			var uyar: bool = tk < maxf(24.0, d.hiz * 2.6) and not o["kurek"] and d.durum == "yol"
+			im["yazi"].append_array([tur, uyar])
+			if uyar or tur in ["kurek", "ayir", "tamir", "canlandir"]:
+				im["yazi"].append_array([sahne.ekran(float(o["x"]), S.CATI).round(), o["egik"], int(tk) if uyar else 0, int(float(o["is_t"]) * 30.0)])
+	if d.durum == "yol" and d.basinc < 0.35 and not kayan and sahne != null:
+		im["yazi"].append_array([fmod(d.zaman, 1.0) < 0.6, sahne.ekran(-6.2, S.CATI).round()])
+	for ad in _bolum:
+		if im[ad] != _imza.get(ad):
+			_imza[ad] = im[ad]
+			_bolum[ad].queue_redraw()
+
+func _suru_say() -> void:
+	_suru = [0, 0, 0]
 	var a: float = d.arka()
 	for z in d.zombiler:
 		match z["durum"]:
 			"kos":
 				if float(z["x"]) > a - 45.0:
-					arkada += 1
+					_suru[0] += 1
 					if float(z["v"]) > d.hiz:
-						yetisen += 1
+						_suru[1] += 1
 			"carp":
-				yapisan += 1
+				_suru[2] += 1
+
+# --- gösterge ---
+func _yaz(p: Vector2, metin: String, boy: int, renk: Color, hiza := HORIZONTAL_ALIGNMENT_LEFT, gen := -1.0) -> void:
+	metin = tr(metin)
+	_c.draw_string_outline(yazi_tipi, p, metin, hiza, gen, boy, 5, Color(0.02, 0.03, 0.06, 0.85))
+	_c.draw_string(yazi_tipi, p, metin, hiza, gen, boy, renk)
+
+func _panel(r: Rect2) -> void:
+	_c.draw_rect(r, P.PANEL)
+	_c.draw_rect(r, Color(P.FENER, 0.35), false, 1.5)
+
+func _sol_ciz() -> void:
+	var ek := hud.size
+	# sol üst: basınç saati
+	_panel(Rect2(14, 14, 300, 118))
+	var c := Vector2(76, 82)
+	_c.draw_arc(c, 46, PI * 0.8, PI * 2.2, 32, Color(1, 1, 1, 0.15), 8)
+	var bas: float = d.basinc
+	var renk: Color = P.KOTU if bas < 0.3 else (P.FENER if bas < 0.6 else P.IYI)
+	_c.draw_arc(c, 46, PI * 0.8, PI * 0.8 + PI * 1.4 * bas, 32, renk, 8)
+	var ib := PI * 0.8 + PI * 1.4 * bas
+	_c.draw_line(c, c + Vector2(cos(ib), sin(ib)) * 38, P.YAZI, 3)
+	_c.draw_circle(c, 5, P.YAZI)
+	_yaz(Vector2(40, 124), "BASINÇ", 14, P.SOLUK, HORIZONTAL_ALIGNMENT_CENTER, 72)
+	_yaz(Vector2(140, 52), "%d km/sa" % int(d.hiz * 3.6), 26, P.YAZI)
+	var kr: float = float(d.komur) / S.KOMUR_MAX
+	_yaz(Vector2(140, 82), "Kömür %d" % d.komur, 18, P.KOTU if d.komur < 5 else P.YAZI)
+	_c.draw_rect(Rect2(140, 90, 160, 8), Color(0, 0, 0, 0.5))
+	_c.draw_rect(Rect2(140, 90, 160 * kr, 8), P.FENER)
+	_yaz(Vector2(140, 120), "Yük %.2f" % d.kutle(), 15, P.SOLUK)
+	# sürü uyarısı
+	var arkada: int = _suru[0]
+	var yetisen: int = _suru[1]
+	var yapisan: int = _suru[2]
 	if arkada + yapisan > 0 and d.durum == "yol":
 		var metin := ""
 		var r2 := P.IYI
@@ -334,32 +381,37 @@ func _hud_ciz() -> void:
 		else:
 			metin = "Sürü geride kalıyor (%d)" % arkada
 		_yaz(Vector2(18, 160), metin, 19, r2)
-	# üst orta: rota
-	var rw := minf(520.0, ek.x - 760.0)
-	if rw > 200.0:
-		var rx := (ek.x - rw) * 0.5
-		_panel(Rect2(rx - 16, 14, rw + 32, 64))
-		hud.draw_line(Vector2(rx, 44), Vector2(rx + rw, 44), Color(1, 1, 1, 0.3), 4)
-		var son: float = S.ISTASYONLAR[-1]
-		hud.draw_line(Vector2(rx, 44), Vector2(rx + rw * clampf(d.yol / son, 0, 1), 44), P.FENER, 4)
-		for k in S.ISTASYONLAR.size():
-			var sx: float = rx + rw * float(S.ISTASYONLAR[k]) / son
-			hud.draw_circle(Vector2(sx, 44), 6, P.FENER if k < d.ayak or (k == d.ayak and d.durum != "yol") else P.SOLUK)
-		for t in d.tuneller:
-			var t1: float = rx + rw * float(t["bas"]) / son
-			hud.draw_rect(Rect2(t1 - 2.0, 37, 6, 14), P.TREN_SIYAH if t["bitti"] else P.KOTU)
-		var tx: float = rx + rw * clampf(d.yol / son, 0, 1)
-		hud.draw_rect(Rect2(tx - 7, 36, 14, 10), P.TREN)
-		var kalan: float = d.istasyona_kalan()
-		var hedef: String = S.ISTASYON_ADLARI[mini(d.ayak, S.ISTASYONLAR.size() - 1)]
-		_yaz(Vector2(rx, 70), "%s: %d m" % [hedef, int(kalan)] if d.durum == "yol" else hedef, 17, P.YAZI, HORIZONTAL_ALIGNMENT_CENTER, rw)
 	# sağ üst
 	_panel(Rect2(ek.x - 234, 14, 220, 96))
 	_yaz(Vector2(ek.x - 220, 42), "Hurda  %d" % d.hurda, 20, P.YAZI)
 	_yaz(Vector2(ek.x - 220, 70), "Mermi  %d" % d.mermi, 20, P.KOTU if d.mermi < 15 else P.YAZI)
 	_yaz(Vector2(ek.x - 220, 98), "Yolcu  %d / %d" % [d.yolcu_sayisi(), d.koltuk()], 20, P.PENCERE)
+
+func _rota_ciz() -> void:
+	var ek := hud.size
+	# üst orta: rota
+	var rw := minf(520.0, ek.x - 760.0)
+	if rw > 200.0:
+		var rx := (ek.x - rw) * 0.5
+		_panel(Rect2(rx - 16, 14, rw + 32, 64))
+		_c.draw_line(Vector2(rx, 44), Vector2(rx + rw, 44), Color(1, 1, 1, 0.3), 4)
+		var son: float = S.ISTASYONLAR[-1]
+		_c.draw_line(Vector2(rx, 44), Vector2(rx + rw * clampf(d.yol / son, 0, 1), 44), P.FENER, 4)
+		for k in S.ISTASYONLAR.size():
+			var sx: float = rx + rw * float(S.ISTASYONLAR[k]) / son
+			_c.draw_circle(Vector2(sx, 44), 6, P.FENER if k < d.ayak or (k == d.ayak and d.durum != "yol") else P.SOLUK)
+		for t in d.tuneller:
+			var t1: float = rx + rw * float(t["bas"]) / son
+			_c.draw_rect(Rect2(t1 - 2.0, 37, 6, 14), P.TREN_SIYAH if t["bitti"] else P.KOTU)
+		var tx: float = rx + rw * clampf(d.yol / son, 0, 1)
+		_c.draw_rect(Rect2(tx - 7, 36, 14, 10), P.TREN)
+		var kalan: float = d.istasyona_kalan()
+		var hedef: String = S.ISTASYON_ADLARI[mini(d.ayak, S.ISTASYONLAR.size() - 1)]
+		_yaz(Vector2(rx, 70), "%s: %d m" % [hedef, int(kalan)] if d.durum == "yol" else hedef, 17, P.YAZI, HORIZONTAL_ALIGNMENT_CENTER, rw)
+
+func _alt_ciz() -> void:
+	var ek := hud.size
 	# oyuncular
-	var onceki_ipucu := Vector2(-9999, -9999)
 	for i in d.oyuncular.size():
 		var o: Dictionary = d.oyuncular[i]
 		var px := 14.0 if i == 0 else ek.x - 274.0
@@ -370,15 +422,22 @@ func _hud_ciz() -> void:
 		var pr: Color = P.OYUNCU[i % 2]
 		_yaz(Vector2(px + 10, py + 22), "%dP" % (i + 1), 16, pr)
 		var can: float = float(o["can"]) / S.OYUNCU_CAN
-		hud.draw_rect(Rect2(px + 44, py + 10, 200, 10), Color(0, 0, 0, 0.5))
-		hud.draw_rect(Rect2(px + 44, py + 10, 200 * can, 10), P.IYI if can > 0.4 else P.KOTU)
+		_c.draw_rect(Rect2(px + 44, py + 10, 200, 10), Color(0, 0, 0, 0.5))
+		_c.draw_rect(Rect2(px + 44, py + 10, 200 * can, 10), P.IYI if can > 0.4 else P.KOTU)
 		for m in S.SARJOR:
 			var dolu: bool = m < int(o["sarjor"])
-			hud.draw_rect(Rect2(px + 44 + m * 20, py + 28, 14, 10), P.FENER if dolu else Color(1, 1, 1, 0.15))
+			_c.draw_rect(Rect2(px + 44 + m * 20, py + 28, 14, 10), P.FENER if dolu else Color(1, 1, 1, 0.15))
 		if float(o["dolum_t"]) > 0.0:
 			_yaz(Vector2(px + 44, py + 53), "dolduruluyor", 13, P.SOLUK)
 		if o["durum"] == "yerde":
 			_yaz(Vector2(px + 44, py + 53), "YERDE: arkadaşın kaldırsın", 13, P.KOTU, HORIZONTAL_ALIGNMENT_LEFT, 206)
+
+## Oyuncunun başındaki uyarı ve ipuçları, ilk oyunun açıklama satırları.
+func _yazi_ciz() -> void:
+	var ek := hud.size
+	var onceki_ipucu := Vector2(-9999, -9999)
+	for i in d.oyuncular.size():
+		var o: Dictionary = d.oyuncular[i]
 		# tünel ağzı bu oyuncuya yaklaşıyor
 		if o["durum"] == "ayakta" and sahne != null and d.durum == "yol":
 			var tk: float = d.tunele_kalan(float(o["x"]))
@@ -414,7 +473,7 @@ func _hud_ciz() -> void:
 				_yaz(p + Vector2(-200, 0), metin, 16, P.YAZI, HORIZONTAL_ALIGNMENT_CENTER, 400)
 				if float(o["is_t"]) > 0.0:
 					var sure := S.KUREK_SURE if tur == "kurek" else (1.0 if tur == "ayir" else (2.0 if tur == "canlandir" else 0.5))
-					hud.draw_arc(p + Vector2(0, 14), 9, -PI * 0.5, -PI * 0.5 + TAU * float(o["is_t"]) / sure, 20, P.FENER, 3)
+					_c.draw_arc(p + Vector2(0, 14), 9, -PI * 0.5, -PI * 0.5 + TAU * float(o["is_t"]) / sure, 20, P.FENER, 3)
 	# kabin ipucu: basınç düşükse
 	if d.durum == "yol" and d.basinc < 0.35 and ipucu_t <= 0.0 and sahne != null and fmod(d.zaman, 1.0) < 0.6:
 		var kp: Vector2 = sahne.ekran(-6.2, S.CATI + 4.2)
