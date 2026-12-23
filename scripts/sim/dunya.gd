@@ -12,7 +12,7 @@ var hiz := 6.0
 var basinc := 0.5
 var komur := 36
 var mermi := 150
-var hurda := 10
+var hurda := S.ILK_HURDA
 var loko := "kizil"           # S.LOKO
 var loko_can := S.LOKO_CAN
 var loko_can_max := S.LOKO_CAN
@@ -65,8 +65,9 @@ func guc(ad: String) -> int:
 	return int(esya.get(ad, 0))
 
 ## Sefer bitince depoya giden hurda: kalanın onda biri, istasyon başına 4, ulaştırılan yolcu başına 1.
+## İlk istasyondan önce yalnız kazanılan hurda sayılır: bekleyerek (taret kendi vursa da) kazanç gelmez.
 func depo_kazanci() -> int:
-	return int(hurda * S.DEPO_ORAN) + S.DEPO_ISTASYON * (ayak + (1 if durum == "zafer" else 0)) + teslim
+	return int((hurda if ayak > 0 else maxi(hurda - S.ILK_HURDA, 0)) * S.DEPO_ORAN) + S.DEPO_ISTASYON * (ayak + (1 if durum == "zafer" else 0)) + teslim
 
 func _yeni_vagon(tur: String, yolcu: int) -> Dictionary:
 	var c: float = S.VAGON[tur]["can"]

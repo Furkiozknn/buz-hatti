@@ -3,7 +3,7 @@
 Godot 4.7.2, 2B yan görünüş, Compatibility. Karlı gecede tren savunması. Görseller kodla üretilir; sesler gerçek kayıt (`ses/KAYNAK.txt`); müzik CC0 (`muzik/KAYNAK.txt`).
 
 - **Tamamlanma (tahmin):** %75. Oynanabilir prototip; elle (insan) oynanmadı, botlarla ve otomatik turla doğrulandı.
-- **Sürüm:** 0.11.0 (23.12.2026): market kademeleri.
+- **Sürüm:** 0.11.1 (23.12.2026): kazanç düzeltmesi ve Android.
 - **Son yedek:** `_yedek\gece-vagonu_20261219-041201_v0-1-1-arayuz.zip`. Kalan: insan testi.
 - **Yayın görselleri:** `yayin-gorsel\` (ekran-1..4, afis, kapak, ikon; `-- --oto=yayin` ile üretilir).
 
@@ -94,3 +94,10 @@ godot --path .
 - Ürün alanları `kd` ("n", "a", "e"; yoksa Standart) ve `kosul`. Efsane koşulları `S.EFSANE` (kayıt adı, gereken değer), denetim `ana._basari(id)`. Yeni açılan efsane sefer sonunda "Markette yeni" satırına da yazılır.
 - Boya `dunya.boya`, duman `dunya.duman`: yalnız görünüş. Eski ürün kimlikleri, fiyatlar ve kilitler değişmedi; eski varışlar sayılır.
 - Bot varışlarında (tohum 5 ve 7) 12-18 yolcu kalıyor; 15 yolcu hedefi buna göre seçildi.
+
+## v0.11.1 (23.12.2026): kazanç düzeltmesi ve Android
+- Karakter testinin iki bulgusu düzeltildi: duraklatmadan "Ana menü" kazancı siliyordu (`_kazanci_yaz` artık iki yolda da çağrılır); hiç tuşa basmadan 1 hurda geliyordu (`depo_kazanci` ilk istasyondan önce başlangıçtaki 10 hurdayı saymaz).
+- Android: `ortak.gd` geri tuşu (`ana_menude` doğruysa çıkar, yoksa Esc), arkaya atılınca duraklatma (`ara_ver`), paylaşma menüsü, "Görüntü" ayarı ve gizlilik metni. Uygulamada iki kişi (klavye ister) ve Çıkış düğmesi yok.
+- Paket: `D:\Claude Code\android\godot-yap.py buz-hatti` (`--dene` hızlı deneme APK'sı). Paket adı `io.github.furkiozknn.buzhatti`, izin yok. Telefona inen yaklaşık 28 MB; oyun 2,7 MB, gerisi Godot motoru. Kullanılmayan dosya bulunmadı.
+- Galaxy Tab A7'de tam çözünürlükte 60 kare/sn; dokunmatik tuşlar, geri tuşu ve ara sahne denendi.
+- Telefon düzeltmeleri (altı oyunda ortak): geri ve ses tuşları klavye sayılmaz (`klavye()`; yoksa ekran düğmeleri kalkıyordu), kaynaklar penceresini açan dokunuş onu kapatmaz.

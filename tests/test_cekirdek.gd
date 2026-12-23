@@ -336,3 +336,8 @@ func _t_market() -> void:
 	a.ayak = 4
 	a.teslim = 12
 	ok(a.depo_kazanci() == 5 + 20 + 12, "varan seferin deposu")
+	var bos := Dunya.new(1, 1)
+	bos.hurda += 6
+	ok(bos.depo_kazanci() == 0, "ilk istasyondan once beklemek hurda getirmez")
+	bos.hurda += 20
+	ok(bos.depo_kazanci() == 2, "ilk istasyondan once kazanilan hurda sayilir")

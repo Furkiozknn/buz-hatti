@@ -82,6 +82,7 @@ Prototip. İçerik az: tek zombi seti, üç vagon türü. Gerçek oyun koluyla d
 - `v0.9.0`: gerçek ses kayıtları: hıza göre değişen buharlı lokomotif, tren düdüğü, istasyon çanı, kömür küreği, tüfek ve taret, kopan vagon ve zombi hırıltısı.
 - `v0.10.0`: market açıldı: 18 ürün, seviye kilidi ve alım sınırı var, depodaki hurdayla alınır. Kar mahmuzu, sis farı, dikenli tampon, kurt düdüğü ve üç lokomotif boyası bu oyuna özel. Tarayıcıda ilerleme artık kalıcı.
 - `v0.11.0`: marketteki ürünler dört kademeye ayrıldı: Standart, Nadir, Altın ve Efsane. İki yeni Efsane ürün hurdayla alınmaz, başarıyla açılır: Son Durak'a ilk varışta kutup ışığı boyası, 15 yolcuyla varışta yeşil ve mor baca dumanı. Aldıkların ve hurdan durur.
+- `v0.11.1`: seferi yarıda bırakıp ana menüye dönünce de hurda, yol ve zombi sayısı yazılır; duraklatma ekranı ne kadar hurda gideceğini söyler. Hiç oynamadan bekleyen sefer artık hurda vermez. Android uygulaması hazırlandı.
 
 ## Lisans
 

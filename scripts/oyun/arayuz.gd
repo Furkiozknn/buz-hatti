@@ -429,7 +429,7 @@ func _alt_ciz() -> void:
 		var px := 14.0 if i == 0 else ek.x - 274.0
 		var py := ek.y - 72.0
 		if dokunmatik:
-			px = ek.x * 0.5 - 150.0
+			px = minf(ek.x * 0.5 - 150.0, ek.x - 860.0)   # Doldur düğmesinin soluna
 		_panel(Rect2(px, py, 260, 58))
 		var pr: Color = P.OYUNCU[i % 2]
 		_yaz(Vector2(px + 10, py + 22), "%dP" % (i + 1), 16, pr)
@@ -443,7 +443,7 @@ func _alt_ciz() -> void:
 		if float(o["dolum_t"]) > 0.0:
 			_yaz(Vector2(px + 44, py + 53), "dolduruluyor", 13, P.SOLUK)
 		if o["durum"] == "yerde":
-			_yaz(Vector2(px + 44, py + 53), "YERDE: arkadaşın kaldırsın", 13, P.KOTU, HORIZONTAL_ALIGNMENT_LEFT, 206)
+			_yaz(Vector2(px + 44, py + 53), "YERDE: arkadaşın kaldırsın" if d.oyuncular.size() > 1 else "YERDE", 13, P.KOTU, HORIZONTAL_ALIGNMENT_LEFT, 206)
 
 ## Oyuncunun başındaki uyarı ve ipuçları, ilk oyunun açıklama satırları.
 func _yazi_ciz() -> void:

@@ -120,6 +120,7 @@ const MARKET_ESIK := [40, 120, 260, 460, 740, 1100, 1600]   # 2-8. seviye için 
 const PUAN_YOL := 100.0        # her 100 metre 1 puan
 const PUAN_ZOMBI := 5          # her 5 zombi 1 puan
 const PUAN_ZAFER := 40
+const ILK_HURDA := 10
 const DEPO_ORAN := 0.1         # kalan hurdanın depoya giden payı
 const DEPO_ISTASYON := 4
 const SARGI_CAN := 40.0

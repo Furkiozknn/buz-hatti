@@ -56,6 +56,8 @@ func _ready() -> void:
 		"rubberduck · 25 CC0 bang SFX · opengameart.org · CC0", "Ci · 400 Sounds Pack · ci.itch.io · CC0", "Anthousai, newagesoup · Freesound · CC0"]
 	ortak.menude = func() -> bool: return durum in ["menu", "yardim", "duraklat"] and not market.acik
 	ortak.alt_ekran = func() -> bool: return durum == "yardim"
+	ortak.ana_menude = func() -> bool: return durum == "menu" and not market.acik
+	ortak.ara_ver = _duraklat
 	ortak.paylas = _paylas_metni
 	ortak.kose = Vector2(1, 1)
 	add_child(ortak)
@@ -108,7 +110,9 @@ func ana_menu() -> void:
 	s.insert(2, ["Market  ·  %d hurda" % market.para(), "market"])
 	if _acik_lokolar().size() > 1:
 		s.insert(2, ["Lokomotif: %s" % lk["ad"], "loko"])
-	if not OS.has_feature("web"):
+	if OS.has_feature("android"):      # tek ekranda iki klavye yok; çıkış geri tuşunda
+		s.remove_at(1)
+	elif not OS.has_feature("web"):
 		s.append(["Çıkış", "cikis"])
 	arayuz.menu_goster("BUZ HATTI", alt, s)
 
@@ -229,7 +233,7 @@ func _secim(ad: String) -> void:
 			_kaydet()
 			_vitrin()
 			ana_menu()
-			arayuz.menu_sec(2)
+			arayuz.menu_sec(1 if OS.has_feature("android") else 2)
 		"market":
 			arayuz.visible = false
 			market.ac()
@@ -250,6 +254,8 @@ func _secim(ad: String) -> void:
 				"Oyun kolu: sol çubuk yürü, sağ çubuk nişan, RT ateş, A etkileşim, B eğil, Y doldur.\nİstasyonda 1–7 satın al, Q hat değiştir, Boşluk yola çık. Esc duraklat.",
 				[["Geri", "geri"]])
 		"geri", "menu":
+			if durum == "duraklat" and not has_node("Oto"):
+				_kazanci_yaz()
 			ana_menu()
 		"devam":
 			durum = "oyun"
@@ -300,15 +306,14 @@ func _unhandled_input(e: InputEvent) -> void:
 		if arayuz.menu_acik():
 			if k == KEY_ESCAPE and durum == "duraklat":
 				_secim("devam")
-			elif k == KEY_ESCAPE and durum == "yardim":
+			elif k == KEY_ESCAPE and durum in ["yardim", "sonuc"]:
 				ana_menu()
 			else:
 				arayuz.menu_tus(k)
 			return
 		if durum == "oyun":
 			if k == KEY_ESCAPE:
-				durum = "duraklat"
-				arayuz.menu_goster("DURAKLATILDI", "", [["Devam", "devam"], ["Ana menü", "menu"]])
+				_duraklat()
 			elif dunya.durum == "istasyon":
 				if k >= KEY_1 and k <= KEY_7:
 					_secim("satin:" + arayuz.DUKKAN_SIRA[k - KEY_1])
@@ -318,6 +323,11 @@ func _unhandled_input(e: InputEvent) -> void:
 					_secim("kalkis")
 	if e is InputEventJoypadButton and e.pressed:
 		_kol_dugme((e as InputEventJoypadButton).button_index)
+
+func _duraklat() -> void:
+	if durum == "oyun" and not arayuz.menu_acik():
+		durum = "duraklat"
+		arayuz.menu_goster("DURAKLATILDI", "Ana menüye dönersen sefer biter, depoya %d hurda gider." % dunya.depo_kazanci(), [["Devam", "devam"], ["Ana menü", "menu"]])
 
 ## Oyun koluyla menü ve istasyon: yön tuşları gezer, A seçer, Y hat değiştirir, Start duraklatır.
 func _kol_dugme(b: JoyButton) -> void:
@@ -333,14 +343,13 @@ func _kol_dugme(b: JoyButton) -> void:
 			JOY_BUTTON_B, JOY_BUTTON_START:
 				if durum == "duraklat":
 					_secim("devam")
-				elif durum == "yardim":
+				elif durum in ["yardim", "sonuc"]:
 					ana_menu()
 		return
 	if durum != "oyun":
 		return
 	if b == JOY_BUTTON_START:
-		durum = "duraklat"
-		arayuz.menu_goster("DURAKLATILDI", "", [["Devam", "devam"], ["Ana menü", "menu"]])
+		_duraklat()
 	elif dunya.durum == "istasyon":
 		match b:
 			JOY_BUTTON_DPAD_UP:
@@ -471,6 +480,21 @@ func _olay(e: Dictionary) -> void:
 func _sahne_bitti() -> void:
 	_birikim = 0.0
 
+## Seferin hurdasını, yolunu ve zombilerini kayda geçirir; yeni açılan lokomotifleri verir. Yarıda bırakılan sefer de sayılır.
+func _kazanci_yaz(zafer := false) -> Array:
+	var onceki_acik := _acik_lokolar()
+	market.para_ekle(dunya.depo_kazanci())
+	kayit["en_uzak"] = maxf(float(kayit["en_uzak"]), dunya.yol)
+	kayit["top_yol"] = float(kayit["top_yol"]) + dunya.yol
+	kayit["top_oldurulen"] = int(kayit["top_oldurulen"]) + int(dunya.istatistik["oldurulen"])
+	if zafer and int(kayit["zafer"]) == 1:
+		onceki_acik.erase("simsek")
+	var yeni_loko: Array = _acik_lokolar().filter(func(a): return not a in onceki_acik)
+	if not yeni_loko.is_empty():
+		kayit["loko"] = yeni_loko[-1]
+	_kaydet()
+	return yeni_loko
+
 func _sonuc(zafer: bool) -> void:
 	durum = "sonuc"
 	ses.cal("zafer" if zafer else "yenilgi", -4.0)
@@ -487,17 +511,8 @@ func _sonuc(zafer: bool) -> void:
 		kayit["en_uzak"] = dunya.yol
 		yeni = true
 	var ist: Dictionary = dunya.istatistik
-	var onceki_acik := _acik_lokolar()
 	var depoya: int = dunya.depo_kazanci()
-	market.para_ekle(depoya)
-	kayit["top_yol"] = float(kayit["top_yol"]) + dunya.yol
-	kayit["top_oldurulen"] = int(kayit["top_oldurulen"]) + int(ist["oldurulen"])
-	if zafer and int(kayit["zafer"]) == 1:
-		onceki_acik.erase("simsek")
-	var yeni_loko: Array = _acik_lokolar().filter(func(a): return not a in onceki_acik)
-	if not yeni_loko.is_empty():
-		kayit["loko"] = yeni_loko[-1]
-	_kaydet()
+	var yeni_loko := _kazanci_yaz(zafer)
 	var dk := int(dunya.zaman) / 60
 	var sn := int(dunya.zaman) % 60
 	var alt := ""
