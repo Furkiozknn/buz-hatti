@@ -25,6 +25,7 @@ godot --path .
 - Mermi bitince tekme atılır: çatıdaki zombi trenden düşer.
 - **Tünel (0.2.0):** `tuneller`, `_tunel_adim`. Çatıdaki zombi 5 hasar alır (iri kalır), ayakta duran oyuncu 18; eğilen ya da kürek atan zarar görmez. İlk yolda hep 1 tünel var.
 - **Hatlar (0.2.0):** `S.HAT`: ova, dağ, tipi, köy. İstasyonda ikisi sunulur, Q ile seçilir.
+- **Ara sahneler (0.7.0):** `ara_sahne.gd` (bant, yazı, geçme; bütün Godot oyunlarında aynı dosya), `sahneler.gd` (sahneler; `sahne.kamera` kadrajı kendi kurar). Giriş ilk oyunda; Ayaz istasyonu ve son ayak tek kişide birer kez; varış her zaferde, yenilgi ilk seferde. Görülenler `user://sahne.cfg`; `Oto` çalışırken açılmaz.
 - 5 istasyon. İstasyonda tamir, mermi, kömür, ilk yardım ve 3 tür vagon satılır, yeni yolcular biner.
 - Son ayakta gökyüzü şafağa döner.
 - Aynı klavyede iki kişi (biri makinist, biri nişancı). En iyi sonuç ve ayarlar kaydedilir.
@@ -62,3 +63,6 @@ godot --path .
 
 ## v0.6.0 (23.12.2026)
 - Tipi uğultusu ve kazan ateşi hazır ses kaydı; geri tuşu "Nasıl oynanır" sayfasından menüye döner. Menüdeki sürüm yazısına dokununca hazır varlıkların kaynakları açılır.
+
+## v0.7.0 (23.12.2026)
+- Kısa ara sahneler: karlı hatta giriş, yol üstünde bir dönüm noktası ve yolculuğun iki sonu. Dokunuş ya da tuş hemen geçer; girişi menüdeki Hikâye düğmesi yeniden oynatır.

@@ -15,9 +15,11 @@ var dunya
 var sahne
 var arayuz
 var ses
-var durum := "menu"            # menu | oyun | duraklat | sonuc | yardim
+var durum := "menu"            # menu | oyun | duraklat | sonuc | yardim | sahne
 var dokun: CanvasLayer        # telefon tuşları
 var ortak: CanvasLayer             # dil, ses seviyesi, paylaşma
+var ara: CanvasLayer               # ara sahne bantları ve yazısı
+var sahneler
 var oyuncu_sayisi := 1
 var fare_aktif := true
 var botlar: Array = []          # otomatik oynatma için (oto.gd doldurur)
@@ -52,6 +54,9 @@ func _ready() -> void:
 	ortak.paylas = _paylas_metni
 	ortak.kose = Vector2(1, 1)
 	add_child(ortak)
+	ara = preload("res://scripts/oyun/ara_sahne.gd").new()
+	add_child(ara)
+	sahneler = preload("res://scripts/oyun/sahneler.gd").new(self)
 	ses = Ses.new()
 	add_child(ses)
 	ses.acik = ayar["ses"]
@@ -90,7 +95,7 @@ func ana_menu() -> void:
 	var sirada := _siradaki_loko()
 	if sirada != "":
 		alt += "\n" + _loko_sart(sirada)
-	var s := [["Tek kişi", "tek"], ["İki kişi (aynı klavye)", "iki"], ["Nasıl oynanır", "yardim"],
+	var s := [["Tek kişi", "tek"], ["İki kişi (aynı klavye)", "iki"], ["Nasıl oynanır", "yardim"], ["Hikâye", "hikaye"],
 		["Ses: " + ("açık" if ayar["ses"] else "kapalı"), "ses"], ["Müzik: " + ("açık" if ayar["muzik"] else "kapalı"), "muzik"], ["Sarsıntı: " + ("açık" if ayar["sarsinti"] else "kapalı"), "sarsinti"]]
 	if _acik_lokolar().size() > 1:
 		s.insert(2, ["Lokomotif: %s" % lk["ad"], "loko"])
@@ -155,10 +160,16 @@ func _secim(ad: String) -> void:
 		_bekleyen.append({"hat": int(ad.substr(4))})
 		return
 	match ad:
-		"tek":
-			yeni_oyun(1)
-		"iki":
-			yeni_oyun(2)
+		"tek", "iki":
+			var n := 2 if ad == "iki" else 1
+			if ara.ilk("giris"):
+				sahneler.giris(yeni_oyun.bind(n))
+			else:
+				yeni_oyun(n)
+		"hikaye":
+			sahneler.giris(func() -> void:
+				botlar = []
+				ana_menu())
 		"loko":
 			var acik := _acik_lokolar()
 			kayit["loko"] = acik[(acik.find(kayit["loko"]) + 1) % acik.size()]
@@ -287,10 +298,14 @@ func _process(delta: float) -> void:
 	arayuz.dokunmatik = dokun.aktif
 	if dunya == null:
 		return
+	if durum == "sahne":           # dünyayı sahnenin karesi oynatır
+		ses.dongu(dunya.hiz, true)
+		ses.muzik(true, 0.25, delta)
+		return
 	var oyunda := durum == "oyun" or durum == "menu" or durum == "yardim"
 	if oyunda:
 		_birikim += minf(delta, 0.1) * hizli
-		while _birikim >= S.DT:
+		while _birikim >= S.DT and durum != "sahne":
 			_birikim -= S.DT
 			_adim()
 	sahne.fare_nisan = fare_aktif and botlar.is_empty()
@@ -320,6 +335,12 @@ func _adim() -> void:
 		return
 	for e in dunya.olaylar:
 		_olay(e)
+	if oyuncu_sayisi == 1 and not has_node("Oto"):
+		for e in dunya.olaylar:
+			if e["tur"] == "istasyon" and dunya.ayak == 0 and ara.ilk("istasyon"):
+				sahneler.istasyon(Callable(self, "_sahne_bitti"))
+			elif e["tur"] == "kalkis" and dunya.ayak == S.ISTASYONLAR.size() - 1 and ara.ilk("safak"):
+				sahneler.safak(Callable(self, "_sahne_bitti"))
 
 func _olay(e: Dictionary) -> void:
 	sahne.olay(e)
@@ -380,7 +401,14 @@ func _olay(e: Dictionary) -> void:
 		"canlandi":
 			ses.cal("satin", -8.0, 0.8)
 		"zafer", "yenilgi":
-			_sonuc(e["tur"] == "zafer")
+			var zafer: bool = e["tur"] == "zafer"
+			if not has_node("Oto") and (zafer or ara.ilk("yenilgi")):
+				sahneler.son(zafer, _sonuc.bind(zafer))
+			else:
+				_sonuc(zafer)
+
+func _sahne_bitti() -> void:
+	_birikim = 0.0
 
 func _sonuc(zafer: bool) -> void:
 	durum = "sonuc"

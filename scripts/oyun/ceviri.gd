@@ -2,6 +2,20 @@ extends RefCounted
 ## Türkçe metin -> İngilizcesi. Biçim dil.gd içinde anlatılır.
 
 const TABLO := [
+	["Geç", "Skip"], ["Hikâye", "Story"],
+	["Karlı bir gece. Hatta tek bir tren kaldı.", "A snowy night. Only one train is left on the line."],
+	["Vagonda yanan her pencere sana güvenen bir yolcu.", "Every lit window is a passenger counting on you."],
+	["Ama raylarda yalnız değilsin. Sürü arkandan koşuyor.", "But you're not alone on the rails. The horde runs behind you."],
+	["Kürek at. Ateş sönerse yetişirler.", "Shovel coal. If the fire dies, they catch up."],
+	["Ayaz İstasyonu. Işık yanıyor: hâlâ bekleyenler var.", "Ayaz Station. The lights are on: people are still waiting."],
+	["Her yolcu treni ağırlaştırır. Yine de binsinler.", "Every passenger makes the train heavier. Let them board anyway."],
+	["Son ayak. Ufuk ağarıyor, sürü de bunu biliyor.", "The last leg. The horizon is paling, and the horde knows it."],
+	["Son Durak. Kapılar gün ışığına açıldı.", "Last Stop. The doors opened to daylight."],
+	["# yolcu bu geceyi atlattı.", "# passengers made it through the night."],
+	["Vagonlar boş kaldı. Ama yol artık açık.", "The cars came in empty. But the line is open now."],
+	["Kazan patladı. Tren hattın ortasında kaldı.", "The boiler blew. The train is stranded on the line."],
+	["Kürek yere düştü. Ateşi besleyecek kimse kalmadı.", "The shovel hit the floor. No one is left to feed the fire."],
+	["Farlar söndü. Ama hatta bir tren daha kalkacak.", "The lamps went out. But another train will take the line."],
 	["Açık", "On"],
 	["Kapalı", "Off"],
 	["açık", "on"],

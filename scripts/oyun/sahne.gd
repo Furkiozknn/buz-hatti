@@ -14,6 +14,10 @@ var sarsinti_acik := true
 var fare_nisan := true
 var buhar_kapali := false
 var cam_kapali := false          # 1. oyuncu fareyle mi nişan alıyor (çizgi için)
+var kamera = null                # ara sahne: Vector3(x, y, ölçek) kadrajın ortası; null: oyunun kendi kadrajı
+var kisiler: Array = []          # ara sahnede yürüyen yolcular: {x, y, hiz, renk}
+var safak_ek := 0.0              # ara sahnede şafağa eklenen pay
+var fener := 1.0                 # ara sahnede sönen farın gücü (1: yanıyor)
 var _sarsinti := 0.0
 var _izler: Array = []          # {a, b, t}
 var _parca: Array = []          # {p, v, t, omur, renk, boy}  (ekran koordinatı)
@@ -137,6 +141,10 @@ func _process(delta: float) -> void:
 	zemin_y = ek.y * 0.8
 	ox = ek.x - 80.0
 	olcek = lerpf(olcek, _hedef_olcek(), minf(1.0, delta * 2.0))
+	if kamera != null:
+		olcek = kamera.z
+		ox = ek.x * 0.5 - kamera.x * olcek
+		zemin_y = ek.y * (0.5 + 0.13 * clampf(ek.y / ek.x - 0.6, 0.0, 1.0)) + kamera.y * olcek      # dik ekranda ufuk aşağıda
 	var hiz: float = d.hiz
 	# sarsıntı
 	_sarsinti = move_toward(_sarsinti, 0.0, delta * 30.0)
@@ -197,7 +205,7 @@ func _process(delta: float) -> void:
 
 # --- çizim ---
 func _gok_renk() -> Array:
-	var s: float = clampf((d.zorluk() - 3.2) / 1.6, 0.0, 1.0) if d else 0.0
+	var s: float = clampf((d.zorluk() - 3.2) / 1.6 + safak_ek, 0.0, 1.0) if d else 0.0
 	return [P.GOK_UST.lerp(P.SAFAK_UST, s), P.GOK_ALT.lerp(P.SAFAK_ALT, s)]
 
 func _draw() -> void:
@@ -246,6 +254,8 @@ func _draw() -> void:
 			_zombi(z, false)
 	for i in d.oyuncular.size():
 		_oyuncu(i)
+	for q in kisiler:
+		_yolcu(q)
 	_tuneller(true)
 	for iz in _izler:
 		var a := E((iz["a"] as Vector2).x, (iz["a"] as Vector2).y)
@@ -443,7 +453,7 @@ func _tren() -> void:
 		"simsek":   # kabinde yıldırım
 			_k.draw_colored_polygon(PackedVector2Array([E(-5.1, 2.7 + dy), E(-5.5, 1.8 + dy), E(-5.15, 1.8 + dy), E(-5.4, 1.1 + dy), E(-4.7, 2.0 + dy), E(-5.05, 2.0 + dy), E(-4.8, 2.7 + dy)]), P.PENCERE)
 	_k.draw_colored_polygon(PackedVector2Array([E(-0.4, 1.0 + dy), E(0.6, 0.2 + dy), E(-0.4, 0.2 + dy)]), P.METAL)  # mahmuz
-	_k.draw_circle(E(-0.2, 2.5 + dy), olcek * 0.32, P.FENER)                                 # far
+	_k.draw_circle(E(-0.2, 2.5 + dy), olcek * 0.32, P.METAL.lerp(P.FENER, fener))            # far
 	# yürüme yolu korkuluğu
 	_k.draw_line(E(-4.5, S.CATI + dy), E(-0.6, S.CATI + dy), P.METAL, 2.0)
 	_can_cubugu(-S.LOKO_BOY, 0.0, d.loko_can / d.loko_can_max, dy)
@@ -621,6 +631,25 @@ func _oyuncu(i: int) -> void:
 	if d.oyuncular.size() > 1:
 		_k.draw_string(ThemeDB.fallback_font, bas + Vector2(-10, -0.55 * olcek), "%dP" % (i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, renk)
 
+## Ara sahnede yürüyen yolcu: palto, bere, sırtında bohça.
+func _yolcu(q: Dictionary) -> void:
+	var ayak := E(float(q["x"]), float(q["y"]))
+	var renk: Color = [P.TREN, P.OYUNCU_KOYU[1], P.CAM_ACIK, P.METAL, P.OYUNCU_KOYU[0]][int(q["renk"]) % 5]
+	var boy := 0.86 + 0.07 * float(int(q["renk"]) % 4)
+	var o := olcek * boy
+	var yurur: bool = q.has("hedef") and absf(float(q["x"]) - float(q["hedef"])) > 0.05 and float(q["hiz"]) > 0.0
+	var yon := signf(float(q["hedef"]) - float(q["x"])) if yurur else -1.0
+	var adim := sin(d.zaman * 7.0 + float(q["renk"]) * 1.3) * 0.28 if yurur else 0.1
+	var kalca := ayak + Vector2(0, -0.8 * o)
+	_k.draw_line(kalca, ayak + Vector2(adim * o, 0), P.TREN_SIYAH, 0.18 * o)
+	_k.draw_line(kalca, ayak + Vector2(-adim * o, 0), P.TREN_SIYAH, 0.18 * o)
+	var omuz := ayak + Vector2(0, -1.36 * o)
+	_k.draw_line(kalca + Vector2(0, 0.12 * o), omuz, renk, 0.52 * o)
+	_k.draw_circle(omuz + Vector2(-yon * 0.32 * o, 0.22 * o), 0.2 * o, renk.darkened(0.35))
+	var bas := omuz + Vector2(0.04 * yon * o, -0.27 * o)
+	_k.draw_circle(bas, 0.21 * o, P.KAR.lerp(P.FENER, 0.25))
+	_k.draw_rect(Rect2(bas + Vector2(-0.24, -0.29) * o, Vector2(0.48, 0.16) * o), renk.lightened(0.25))
+
 func _isik_ciz() -> void:
 	if d == null:
 		return
@@ -631,8 +660,8 @@ func _isik_ciz() -> void:
 	# far konisi
 	var far := E(-0.2, 2.5 + dy)
 	_isik.draw_colored_polygon(PackedVector2Array([far, far + Vector2(ek.x, -olcek * 3.0), far + Vector2(ek.x, olcek * 3.5)]),
-		Color(P.FENER, 0.10))
-	_isik_at(far, olcek * 2.0, Color(P.FENER, 0.7))
+		Color(P.FENER, 0.10 * fener))
+	_isik_at(far, olcek * 2.0, Color(P.FENER, 0.7 * fener))
 	# kabin ateşi: basınçla parlar
 	_isik_at(E(-6.4, 3.2 + dy), olcek * (2.0 + d.basinc * 2.0), Color(P.FENER, 0.25 + d.basinc * 0.35))
 	for i in d.vagonlar.size():
