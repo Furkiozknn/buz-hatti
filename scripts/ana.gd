@@ -83,6 +83,7 @@ func _ready() -> void:
 func _vitrin() -> void:
 	dunya = Dunya.new(3, 1, kayit["loko"])
 	dunya.boya = market.secili("boya")
+	dunya.duman = market.secili("duman")
 	dunya.oyuncular[0]["x"] = -6.0
 	botlar = [Bot.new(0, "vitrin")]
 	sahne.kur(dunya)
@@ -119,6 +120,7 @@ func _market_kur() -> void:
 	market.para_adi = "hurda"
 	market.esikler = S.MARKET_ESIK
 	market.puan = func() -> int: return int(float(kayit["top_yol"]) / S.PUAN_YOL) + int(kayit["top_oldurulen"]) / S.PUAN_ZOMBI + int(kayit["zafer"]) * S.PUAN_ZAFER
+	market.basari = _basari
 	market.para_yolu = "Kalan hurdanın onda biri, her istasyon 4, her yolcu 1 hurda getirir."
 	market.puan_yolu = "Her 100 metre 1, her 5 zombi 1, Son Durak'a varış 40 puan. Seviye yükseldikçe yeni ürün açılır."
 	market.kaydet = _kaydet
@@ -132,6 +134,13 @@ func _market_kur() -> void:
 			_vitrin()
 			ana_menu()
 	add_child(market)
+
+## Efsane ürünün başarısı tamam mı.
+func _basari(id: String) -> bool:
+	return int(kayit[S.EFSANE[id][0]]) >= int(S.EFSANE[id][1])
+
+func _efsaneler() -> Array:
+	return S.MARKET.filter(func(u: Dictionary) -> bool: return u.get("kd", "") == "e" and _basari(u["id"])).map(func(u: Dictionary) -> String: return u["ad"])
 
 ## Sefere götürülenler: tek seferlikler çantadan çıkar. Otomatik turlar kayda dokunmaz.
 func _getirilen() -> Dictionary:
@@ -173,6 +182,7 @@ func yeni_oyun(n: int, tohum: int = -1) -> void:
 	_tohum = tohum if tohum >= 0 else (_tohum * 7919 + 13) % 100000
 	dunya = Dunya.new(_tohum, n, kayit["loko"], _getirilen())
 	dunya.boya = market.secili("boya")
+	dunya.duman = market.secili("duman")
 	botlar = []
 	sahne.kur(dunya)
 	arayuz.d = dunya
@@ -467,6 +477,7 @@ func _sonuc(zafer: bool) -> void:
 	var yolcu: int = dunya.teslim if zafer else 0
 	var yeni := false
 	var eski_puan: int = market.puan.call()
+	var eski_efsane := _efsaneler()
 	if zafer:
 		kayit["zafer"] = int(kayit["zafer"]) + 1
 		if yolcu > int(kayit["en_iyi_yolcu"]):
@@ -500,7 +511,7 @@ func _sonuc(zafer: bool) -> void:
 	if yeni:
 		alt += "\nYeni rekor!"
 	alt += "\nDepoya %d hurda · Seviye %d" % [depoya, market.sev()]
-	var acilan: Array = market.acilanlar(eski_puan, market.puan.call())
+	var acilan: Array = _efsaneler().filter(func(a: String) -> bool: return a not in eski_efsane) + market.acilanlar(eski_puan, market.puan.call())
 	if not acilan.is_empty():
 		alt += "\nMarkette yeni: %s" % ", ".join(acilan.slice(0, 3).map(func(a: String) -> String: return tr(a)))
 	for a in yeni_loko:

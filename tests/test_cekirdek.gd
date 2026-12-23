@@ -288,6 +288,17 @@ func _t_market() -> void:
 	ok(m.engel(m.urun("duduk")) == "sev" and not m.al("duduk"), "seviye kilidi")
 	puan[0] = S.MARKET_ESIK[0]
 	ok(m.al("kemer") and m.engel(m.urun("kemer")) == "sev" and m.al("boya_gece") and m.secili("boya") == "boya_gece", "kademe ve boya")
+	# efsane ürün parayla değil başarıyla açılır
+	var kyt := {"zafer": 0, "en_iyi_yolcu": 0}
+	m.basari = func(id: String) -> bool: return kyt[S.EFSANE[id][0]] >= S.EFSANE[id][1]
+	var once: int = m.para()
+	ok(m.engel(m.urun("boya_kutup")) == "kosul" and not m.al("boya_kutup"), "efsane ürün parayla alınmaz")
+	kyt["zafer"] = 1
+	kyt["en_iyi_yolcu"] = 14
+	ok(m.al("boya_kutup") and m.para() == once and m.secili("boya") == "boya_kutup" and not m.al("duman_kutup"), "varınca boya parasız gelir")
+	kyt["en_iyi_yolcu"] = 15
+	ok(m.al("duman_kutup") and m.secili("duman") == "duman_kutup", "15 yolcuyla duman gelir")
+	ok(S.MARKET.all(func(u: Dictionary) -> bool: return m.KD.has(u.get("kd", "")) and (u.get("kd", "") == "e") == u.has("kosul") and u.has("kd") == u.get("ozel", false) and (u.get("kd", "") == "e") == S.EFSANE.has(u["id"])), "kademeler geçerli")
 	ok(m.kullan("sandik") == 2 and m.adet("sandik") == 0 and m.adet("kemer") == 1, "tek seferlik harcanır")
 	m.free()
 	# etkiler

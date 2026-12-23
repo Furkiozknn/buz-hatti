@@ -117,7 +117,7 @@ func _ekran() -> void:
 ## Market: --oto=market [--dil=en]; 1280x720 ve 960x540, iki sekme, menü, sonuç.
 func _market() -> void:
 	ana.kayit.merge({"top_yol": 27600.0, "top_oldurulen": 628, "zafer": 1, "en_iyi_yolcu": 18, "en_uzak": 6800.0}, true)
-	ana.kayit["market"].merge({"para": 64, "gor": 3, "al": {"sandik": 2, "kemer": 1, "boya_gece": 1}, "sec": {"boya": "boya_gece"}}, true)
+	ana.kayit["market"].merge({"para": 64, "gor": 3, "al": {"sandik": 2, "kemer": 1, "boya_gece": 1, "boya_kutup": 1, "duman_kutup": 1}, "sec": {"boya": "boya_kutup", "duman": "duman_kutup"}}, true)
 	ana._vitrin()
 	ana.ana_menu()
 	await _bekle(1.0)

@@ -581,7 +581,12 @@ static func urun_ciz(c: Control, id: String, r: Rect2) -> void:
 			k.draw_rect(Rect2(-8, -5, 13, 4), Color("#e8cf8a"))
 			for i in 3:
 				k.draw_arc(Vector2(-1, -5), 5.0 + i * 3.6, -PI * 0.42, -PI * 0.08, 10, Color(P.BUHAR, 0.95 - i * 0.25), 1.8)
-		"boya_gece", "boya_cam", "boya_kar":
+		"duman_kutup":
+			k.draw_rect(Rect2(-5, 4, 9, 10), P.TREN_SIYAH.lightened(0.25))
+			k.draw_rect(Rect2(-7, 2, 13, 3), P.METAL)
+			for i in 4:
+				k.draw_circle(Vector2(-1 + i * 3.2, -1 - i * 4.4), 4.0 + i * 1.3, Color(P.KUTUP[i % 2], 0.85 - i * 0.14))
+		"boya_gece", "boya_cam", "boya_kar", "boya_kutup":
 			var b: Array = P.BOYA[id]
 			k.draw_rect(Rect2(-13, -9, 11, 16), b[0])
 			k.draw_rect(Rect2(-11, -6, 6, 5), P.PENCERE)

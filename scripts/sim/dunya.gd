@@ -30,6 +30,7 @@ var hat_secili := 0
 var tuneller: Array = []     # {bas, son, haber, supuren, bitti}: yol üstünde metre
 var esya := {}               # marketten getirilenler: kimlik -> kademe ya da adet
 var boya := ""               # lokomotif boyası (yalnız görünüş)
+var duman := ""              # baca dumanı (yalnız görünüş)
 var can_max := S.OYUNCU_CAN
 var sarjor_max := S.SARJOR
 var sargi_n := 0

@@ -405,6 +405,8 @@ func _buhar_ciz() -> void:
 		var a := clampf(1.0 - y, 0.0, 1.0)
 		var r := float(b["r"]) * olcek * 1.25
 		var renk: Color = P.BUHAR.lerp(P.FENER, 0.3 * maxf(0.0, 1.0 - y * 5.0) * d.basinc)
+		if d.duman != "":
+			renk = P.KUTUP[0].lerp(P.KUTUP[1], 0.5 + 0.5 * sin(float(b["t"]) * 2.4 - d.zaman * 0.8))
 		draw_texture_rect(_duman, Rect2(E(float(b["x"]), float(b["y"])) - Vector2(r, r), Vector2(r, r) * 2.0), false, Color(renk, a * 0.7))
 
 func _sallanti() -> float:

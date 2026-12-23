@@ -3,7 +3,7 @@
 Godot 4.7.2, 2B yan görünüş, Compatibility. Karlı gecede tren savunması. Görseller kodla üretilir; sesler gerçek kayıt (`ses/KAYNAK.txt`); müzik CC0 (`muzik/KAYNAK.txt`).
 
 - **Tamamlanma (tahmin):** %75. Oynanabilir prototip; elle (insan) oynanmadı, botlarla ve otomatik turla doğrulandı.
-- **Sürüm:** 0.10.0 (23.12.2026): market.
+- **Sürüm:** 0.11.0 (23.12.2026): market kademeleri.
 - **Son yedek:** `_yedek\gece-vagonu_20261219-041201_v0-1-1-arayuz.zip`. Kalan: insan testi.
 - **Yayın görselleri:** `yayin-gorsel\` (ekran-1..4, afis, kapak, ikon; `-- --oto=yayin` ile üretilir).
 
@@ -89,3 +89,8 @@ godot --path .
 - Tek seferlikler sefer başında çantadan çıkar, kalıcılar her seferde işler. İki kişide ikisine de işler (aynı takım). Otomatik turlar (`Oto`) kayda dokunmaz.
 - **Web kaydı:** `use_custom_user_dir` açıkken tarayıcı kaydı saklamıyordu; `config/use_custom_user_dir.web=false` ile düzeldi.
 - Bot, 5 tohum: sıradan profil ürünsüz 2/5, bütün ürünlerle 5/5 varış; varan sefer 67-107 hurda getirir. Ekranlar: `-- --oto=market [--dil=en]`.
+
+## v0.11.0 (23.12.2026): market kademeleri
+- Ürün alanları `kd` ("n", "a", "e"; yoksa Standart) ve `kosul`. Efsane koşulları `S.EFSANE` (kayıt adı, gereken değer), denetim `ana._basari(id)`. Yeni açılan efsane sefer sonunda "Markette yeni" satırına da yazılır.
+- Boya `dunya.boya`, duman `dunya.duman`: yalnız görünüş. Eski ürün kimlikleri, fiyatlar ve kilitler değişmedi; eski varışlar sayılır.
+- Bot varışlarında (tohum 5 ve 7) 12-18 yolcu kalıyor; 15 yolcu hedefi buna göre seçildi.

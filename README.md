@@ -23,7 +23,7 @@ on one keyboard. Made with Godot 4.7; the game text is in Turkish.
 - **Hat seçimi:** istasyondan çıkarken iki hattan birini seçersin (Ova, Dağ, Tipi, Köy). Zor hattın varış ödülü olur.
 - Mermi bitince tekme atarsın: çatıdaki zombi trenden düşer.
 - Beş istasyon var. İstasyonda hurdayla tamir, mermi, kömür, ilk yardım ve üç tür vagon (yolcu, taretli, zırhlı) alınır; yeni yolcular biner.
-- **Market:** sefer bitince kalan hurdanın bir bölümü depoya gider. Menüdeki markette standart ve özel ürünler alınır; çoğu seviye ister ve her birinin alım sınırı vardır.
+- **Market:** sefer bitince kalan hurdanın bir bölümü depoya gider. Menüdeki markette standart ve özel ürünler alınır; çoğu seviye ister ve her birinin alım sınırı vardır. Dört kademe var: Standart, Nadir, Altın ve yalnız başarıyla açılan Efsane.
 - Amaç: Son Durak'a en çok yolcuyla varmak. Son ayakta gökyüzü şafağa döner.
 
 ## Kontroller
@@ -81,6 +81,7 @@ Prototip. İçerik az: tek zombi seti, üç vagon türü. Gerçek oyun koluyla d
 - `v0.8.0`: yeni görünüm: ay ışığı alan karlı dağlar, karlı çamlar, ayrıntılı vagon ve lokomotifler, yumuşak buhar ve far ışığı. Telefon ve tablette iki kat akıcı.
 - `v0.9.0`: gerçek ses kayıtları: hıza göre değişen buharlı lokomotif, tren düdüğü, istasyon çanı, kömür küreği, tüfek ve taret, kopan vagon ve zombi hırıltısı.
 - `v0.10.0`: market açıldı: 18 ürün, seviye kilidi ve alım sınırı var, depodaki hurdayla alınır. Kar mahmuzu, sis farı, dikenli tampon, kurt düdüğü ve üç lokomotif boyası bu oyuna özel. Tarayıcıda ilerleme artık kalıcı.
+- `v0.11.0`: marketteki ürünler dört kademeye ayrıldı: Standart, Nadir, Altın ve Efsane. İki yeni Efsane ürün hurdayla alınmaz, başarıyla açılır: Son Durak'a ilk varışta kutup ışığı boyası, 15 yolcuyla varışta yeşil ve mor baca dumanı. Aldıkların ve hurdan durur.
 
 ## Lisans
 
