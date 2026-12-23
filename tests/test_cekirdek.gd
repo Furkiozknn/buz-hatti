@@ -29,6 +29,7 @@ func _init() -> void:
 	_t_tunel_supurur()
 	_t_hat()
 	_t_loko()
+	_t_market()
 	print("SONUC: %d gecti, %d kaldi" % [gecen, kalan])
 	quit(0 if kalan == 0 else 1)
 
@@ -267,3 +268,60 @@ func _t_loko() -> void:
 		ok(d.loko_can == S.LOKO[ad]["can"], "tamir kendi canina doldurur: " + ad)
 	ok(Dunya.new(5, 1, "ruzgar").kutle() < Dunya.new(5).kutle() and Dunya.new(5, 1, "kale").kutle() > Dunya.new(5).kutle(), "agirliklar farkli")
 	ok(Dunya.new(5, 1, "yok").loko == "kizil", "bilinmeyen lokomotif varsayilana doner")
+
+func _t_market() -> void:
+	var m = preload("res://scripts/oyun/market.gd").new()
+	var puan := [0]
+	m.urunler = S.MARKET
+	m.esikler = S.MARKET_ESIK
+	m.puan = func() -> int: return puan[0]
+	var kimlik := {}
+	for u in S.MARKET:
+		kimlik[u["id"]] = true
+		if u["fiyat"] is Array:
+			ok(u["fiyat"].size() == u["sinir"] and u["sev"].size() == u["sinir"], "kademeler tam " + u["id"])
+	ok(kimlik.size() == S.MARKET.size(), "ürün kimlikleri tek")
+	m.depo = {"para": 13}
+	ok(m.al("sandik") and m.al("sandik") and m.para() == 1 and not m.al("sandik"), "elde en çok iki sandık")
+	ok(m.engel(m.urun("kazan")) == "para", "hurda yetmezse alınmaz")
+	m.para_ekle(500)
+	ok(m.engel(m.urun("duduk")) == "sev" and not m.al("duduk"), "seviye kilidi")
+	puan[0] = S.MARKET_ESIK[0]
+	ok(m.al("kemer") and m.engel(m.urun("kemer")) == "sev" and m.al("boya_gece") and m.secili("boya") == "boya_gece", "kademe ve boya")
+	ok(m.kullan("sandik") == 2 and m.adet("sandik") == 0 and m.adet("kemer") == 1, "tek seferlik harcanır")
+	m.free()
+	# etkiler
+	var a := Dunya.new(3)
+	var b := Dunya.new(3, 1, "kizil", {"sandik": 2, "kemer": 1, "kazan": 1, "erken": 1, "kiralik": 1, "sarjor": 2, "yelek": 1, "sac": 2, "sargi": 1, "kurek": 1})
+	ok(b.mermi == a.mermi + 110 and b.basinc == 1.0 and b.yolcu_sayisi() == 6 and b.vagonlar.size() == 3 and b.vagonlar[2]["tur"] == "taret", "sefer başı ürünleri")
+	ok(b.oyuncular[0]["sarjor"] == 14 and b.can_max == 120.0 and b.loko_can == a.loko_can + 80.0, "şarjör, yelek, sac")
+	ok(a.mermi == 150 and a.can_max == S.OYUNCU_CAN and a.sarjor_max == S.SARJOR and a.vagonlar.size() == 2, "market boşsa oyun aynı")
+	b.oyuncular[0]["can"] = 0.0
+	b._yere_dus(b.oyuncular[0], 0)
+	ok(b.oyuncular[0]["durum"] == "ayakta" and b.oyuncular[0]["can"] == S.SARGI_CAN, "sargı bir kez kaldırır")
+	b._yere_dus(b.oyuncular[0], 0)
+	ok(b.oyuncular[0]["durum"] == "yerde", "sargı bitince düşer")
+	for d in [a, Dunya.new(3, 1, "kizil", {"kurek": 1})]:
+		d.oyuncular[0]["x"] = -6.0
+		var b0: float = d.basinc
+		while d.istatistik["kurek"] < 1:
+			b0 = d.basinc
+			d.adim(S.DT, [{"etkilesim": true}])
+		ok(absf(d.basinc - b0 - S.KUREK_BASINC * (1.25 if d.guc("kurek") > 0 else 1.0)) < 0.002, "kürek gücü")
+	var c := Dunya.new(3, 1, "kizil", {"far": 1, "diken": 1})
+	c.hat = "tipi"
+	a.hat = "tipi"
+	ok(c.menzil_carpan() == 1.0 and is_equal_approx(a.menzil_carpan(), 0.7), "sis farı")
+	c.zombiler.clear()
+	c._zombi_ekle("kosucu", c.arka(), "carp", 30.0)
+	for i in 150:
+		c._zombi_adim(S.DT)
+	ok(c.istatistik["oldurulen"] == 1, "dikenli tampon")
+	a.hurda = 57
+	a.ayak = 2
+	a.durum = "yenilgi"
+	ok(a.depo_kazanci() == 5 + 8, "yarım kalan seferin deposu")
+	a.durum = "zafer"
+	a.ayak = 4
+	a.teslim = 12
+	ok(a.depo_kazanci() == 5 + 20 + 12, "varan seferin deposu")

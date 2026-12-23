@@ -131,8 +131,9 @@ func _alt(x: float, w: float) -> void:                 # şasi
 
 func _loko(d) -> void:
 	var ar := -S.LOKO_BOY
-	var renk: Color = P.LOKO[d.loko][0]
-	var serit: Color = P.LOKO[d.loko][1]
+	var boya: Array = P.BOYA.get(d.boya, P.LOKO[d.loko])
+	var renk: Color = boya[0]
+	var serit: Color = boya[1]
 	_teker(ar + 1.0, -0.6)
 	_alt(ar, S.LOKO_BOY - 0.4)
 	_govde(ar, S.CATI, 3.5, S.CATI - 0.9, renk)

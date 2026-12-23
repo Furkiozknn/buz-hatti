@@ -28,23 +28,44 @@ var hat := "ova"             # şu anki hat (S.HAT)
 var hat_secenek: Array = []  # istasyonda sunulan iki hat
 var hat_secili := 0
 var tuneller: Array = []     # {bas, son, haber, supuren, bitti}: yol üstünde metre
+var esya := {}               # marketten getirilenler: kimlik -> kademe ya da adet
+var boya := ""               # lokomotif boyası (yalnız görünüş)
+var can_max := S.OYUNCU_CAN
+var sarjor_max := S.SARJOR
+var sargi_n := 0
 var _sonraki_id := 1
 var _arka_t := 0.0
 var _yan_t := 0.0
 var _dalga_t := 30.0
 var _taret_t: Array = []
 
-func _init(tohum: int = 1, oyuncu_sayisi: int = 1, lokomotif: String = "kizil") -> void:
+func _init(tohum: int = 1, oyuncu_sayisi: int = 1, lokomotif: String = "kizil", getirilen := {}) -> void:
+	esya = getirilen
 	rng.seed = tohum
 	loko = lokomotif if S.LOKO.has(lokomotif) else "kizil"
-	loko_can_max = S.LOKO[loko]["can"]
+	loko_can_max = float(S.LOKO[loko]["can"]) + 40.0 * guc("sac")
+	can_max = S.OYUNCU_CAN + 20.0 * guc("yelek")
+	sarjor_max = S.SARJOR + 2 * guc("sarjor")
+	sargi_n = guc("sargi")
 	loko_can = loko_can_max
-	mermi = S.LOKO[loko]["mermi"]
-	vagonlar = [_yeni_vagon("yolcu", 3), _yeni_vagon(S.LOKO[loko]["ikinci"], 0)]
+	mermi = int(S.LOKO[loko]["mermi"]) + 40 * guc("sandik") + 30 * guc("kemer")
+	if guc("kazan") > 0:
+		basinc = 1.0
+	vagonlar = [_yeni_vagon("yolcu", 6 if guc("erken") > 0 else 3), _yeni_vagon(S.LOKO[loko]["ikinci"], 0)]
+	if guc("kiralik") > 0:
+		vagonlar.append(_yeni_vagon("taret", 0))
 	for i in oyuncu_sayisi:
-		oyuncular.append({"x": -6.0 - i * 9.0, "can": S.OYUNCU_CAN, "nisan": Vector2(-1, -0.15), "sarjor": S.SARJOR,
+		oyuncular.append({"x": -6.0 - i * 9.0, "can": can_max, "nisan": Vector2(-1, -0.15), "sarjor": sarjor_max,
 			"ates_t": 0.0, "dolum_t": 0.0, "is_t": 0.0, "durum": "ayakta", "kurek": false, "yon": -1.0, "egik": false, "tunel_t": 0.0})
 	_tunel_kur()
+
+## Marketten alınan ürünün kademesi (0: yok).
+func guc(ad: String) -> int:
+	return int(esya.get(ad, 0))
+
+## Sefer bitince depoya giden hurda: kalanın onda biri, istasyon başına 4, ulaştırılan yolcu başına 1.
+func depo_kazanci() -> int:
+	return int(hurda * S.DEPO_ORAN) + S.DEPO_ISTASYON * (ayak + (1 if durum == "zafer" else 0)) + teslim
 
 func _yeni_vagon(tur: String, yolcu: int) -> Dictionary:
 	var c: float = S.VAGON[tur]["can"]
@@ -118,6 +139,9 @@ func _olay(d: Dictionary) -> void:
 func hat_deger(ad: String) -> float:
 	return float(S.HAT[hat][ad])
 
+func menzil_carpan() -> float:
+	return maxf(hat_deger("menzil"), 1.0) if guc("far") > 0 else hat_deger("menzil")
+
 ## Sıradaki bacağa hattın tünellerini dizer (istasyonlara 160 m'den yakın olmaz).
 func _tunel_kur() -> void:
 	tuneller.clear()
@@ -175,9 +199,19 @@ func _tunel_adim(dt: float) -> void:
 		o["sakin_t"] = 0.0
 		_olay({"tur": "tunel_carpti", "o": i})
 		if float(o["can"]) <= 0.0:
-			o["durum"] = "yerde"
-			o["dolum_t"] = 0.0
-			_olay({"tur": "dustu_oyuncu", "o": i})
+			_yere_dus(o, i)
+
+## Canı biten oyuncu: sargı varsa kalkar, yoksa yerde kalır.
+func _yere_dus(o: Dictionary, i: int) -> void:
+	o["dolum_t"] = 0.0
+	if sargi_n > 0:
+		sargi_n -= 1
+		o["can"] = S.SARGI_CAN
+		_olay({"tur": "sargi", "o": i})
+		return
+	o["can"] = 0.0
+	o["durum"] = "yerde"
+	_olay({"tur": "dustu_oyuncu", "o": i})
 
 # --- ana adım ---
 func adim(dt: float, komutlar: Array) -> void:
@@ -307,7 +341,7 @@ func satin_al(ne: String) -> bool:
 		"ilk_yardim":
 			for o in oyuncular:
 				o["durum"] = "ayakta"
-				o["can"] = minf(S.OYUNCU_CAN, float(o["can"]) + 60.0)
+				o["can"] = minf(can_max, float(o["can"]) + 60.0)
 		_:
 			if vagonlar.size() >= S.MAX_VAGON:
 				return false
@@ -327,7 +361,7 @@ func _oyuncu(i: int, k: Dictionary, dt: float) -> void:
 		return
 	o["sakin_t"] = float(o.get("sakin_t", 0.0)) + dt
 	if float(o["sakin_t"]) > 3.0:
-		o["can"] = minf(S.OYUNCU_CAN, float(o["can"]) + S.CAN_YENILE * dt)
+		o["can"] = minf(can_max, float(o["can"]) + S.CAN_YENILE * dt)
 	var hareket: float = clampf(float(k.get("hareket", 0.0)), -1.0, 1.0)
 	o["egik"] = bool(k.get("egil", false))
 	var x: float = o["x"] + hareket * S.OYUNCU_HIZ * (S.EGIK_HIZ if o["egik"] else 1.0) * dt
@@ -341,10 +375,10 @@ func _oyuncu(i: int, k: Dictionary, dt: float) -> void:
 	if float(o["dolum_t"]) > 0.0:
 		o["dolum_t"] = float(o["dolum_t"]) - dt
 		if float(o["dolum_t"]) <= 0.0:
-			var al := mini(S.SARJOR - int(o["sarjor"]), mermi)
+			var al := mini(sarjor_max - int(o["sarjor"]), mermi)
 			o["sarjor"] = int(o["sarjor"]) + al
 			mermi -= al
-	elif k.get("dolum", false) and int(o["sarjor"]) < S.SARJOR and mermi > 0:
+	elif k.get("dolum", false) and int(o["sarjor"]) < sarjor_max and mermi > 0:
 		o["dolum_t"] = S.DOLUM_SURE
 		_olay({"tur": "dolum", "o": i})
 	# etkileşim: kürek, ayırma, canlandırma, tamir
@@ -361,7 +395,7 @@ func _oyuncu(i: int, k: Dictionary, dt: float) -> void:
 					o["is_t"] = 0.0
 					if komur > 0 and durum == "yol":
 						komur -= 1
-						basinc = minf(1.0, basinc + S.KUREK_BASINC)
+						basinc = minf(1.0, basinc + S.KUREK_BASINC * (1.25 if guc("kurek") > 0 else 1.0))
 						istatistik["kurek"] += 1
 						_olay({"tur": "kurek", "o": i})
 			"ayir":
@@ -401,7 +435,7 @@ func _oyuncu(i: int, k: Dictionary, dt: float) -> void:
 			o["sarjor"] = int(o["sarjor"]) - 1
 			o["ates_t"] = S.ATES_ARA
 			istatistik["ates"] += 1
-			_ates(Vector2(float(o["x"]), S.CATI + 1.3), o["nisan"], S.MENZIL * hat_deger("menzil"), S.HASAR, i)
+			_ates(Vector2(float(o["x"]), S.CATI + 1.3), o["nisan"], S.MENZIL * menzil_carpan(), S.HASAR, i)
 
 ## Oyuncunun durduğu yere göre etkileşim türü.
 func etkilesim_turu(i: int) -> String:
@@ -511,7 +545,7 @@ func _dogur(dt: float) -> void:
 	_dalga_t -= dt
 	if _dalga_t <= 0.0:
 		_dalga_t = rng.randf_range(34.0, 44.0) / kalabalik
-		var n := int((6 + int(z * 2.0)) * kalabalik * hat_deger("suru"))
+		var n := int((6 + int(z * 2.0)) * kalabalik * hat_deger("suru") * (0.75 if guc("duduk") > 0 else 1.0))
 		for j in n:
 			var tur := _tur_sec(z + 0.5)
 			_zombi_ekle(tur, arka() - 32.0 - j * 1.6, "kos", float(S.ZOMBI[tur]["hiz"]) * rng.randf_range(1.0, 1.15))
@@ -542,6 +576,13 @@ func _zombi_adim(dt: float) -> void:
 					z["x"] = a - 0.8
 					_olay({"tur": "dustu", "x": a})
 					continue
+				if guc("diken") > 0:
+					z["diken_t"] = float(z.get("diken_t", 0.0)) + dt
+					if float(z["diken_t"]) >= 1.0:
+						z["diken_t"] = 0.0
+						_hasar_ver(z, S.DIKEN_HASAR)
+						if z.get("olu", false):
+							continue
 				_vagon_hasar(vagonlar.size() - 1, float(S.ZOMBI[tur]["vagon_dps"]) * dt)
 				var tirman_sure := 2.6 if tur != "iri" else 6.0
 				if float(z["t"]) > tirman_sure and rng.randf() < dt * 0.9:
@@ -554,7 +595,7 @@ func _zombi_adim(dt: float) -> void:
 				if x < a - 25.0:
 					z["olu"] = true
 				elif x < -0.5 and x > a:
-					var sans := 0.55 * clampf(1.25 - hiz / 13.0, 0.12, 1.0)
+					var sans := 0.55 * clampf(1.25 - hiz / 13.0, 0.12, 1.0) * (0.5 if guc("mahmuz") > 0 else 1.0)
 					if rng.randf() < sans * dt:
 						z["durum"] = "tirman"
 						z["t"] = 0.0
@@ -598,10 +639,7 @@ func _cati_zombileri(dt: float) -> void:
 				o["sakin_t"] = 0.0
 				_olay({"tur": "vuruldu", "o": hedef})
 				if float(o["can"]) <= 0.0:
-					o["can"] = 0.0
-					o["durum"] = "yerde"
-					o["dolum_t"] = 0.0
-					_olay({"tur": "dustu_oyuncu", "o": hedef})
+					_yere_dus(o, hedef)
 		# kopan vagonun üstünde kaldıysa düşer
 		if float(z["x"]) < arka():
 			z["olu"] = true
@@ -663,7 +701,7 @@ func _taretler(dt: float) -> void:
 				ed = d
 				en = j
 		if en >= 0:
-			_taret_t[i] = S.TARET_ARA
+			_taret_t[i] = S.TARET_ARA * (0.75 if guc("yag") > 0 else 1.0)
 			var z: Dictionary = zombiler[en]
 			var yon := (Vector2(float(z["x"]), float(z["y"]) + 0.9) - c).normalized()
 			_ates(c, yon, S.TARET_MENZIL + 1.0, S.HASAR, -1)
@@ -694,7 +732,7 @@ func oto_nisan(i: int) -> Vector2:
 	for z in zombiler:
 		var c := Vector2(float(z["x"]), float(z["y"]) + 0.9)
 		var d := bas.distance_to(c)
-		if d > S.MENZIL * hat_deger("menzil") - 1.0:
+		if d > S.MENZIL * menzil_carpan() - 1.0:
 			continue
 		var p := d
 		match z["durum"]:

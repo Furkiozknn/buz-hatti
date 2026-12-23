@@ -139,10 +139,22 @@ func menu_goster(baslik: String, alt: String, secenekler: Array, baslik_renk: Co
 		_menu_kutu.add_child(a)
 	for s in secenekler:
 		var dg := _dugme(s[0])
+		var yan: bool = s.size() > 2            # küçük ayarlar aynı satırda yan yana durur
 		var ad: String = s[1]
 		dg.pressed.connect(func(): secim.emit(ad))
 		dg.mouse_entered.connect(func(): _secili = _dugmeler.find(dg); _vurgula())
-		_menu_kutu.add_child(dg)
+		if yan:
+			var satir: Node = _menu_kutu.get_child(_menu_kutu.get_child_count() - 1)
+			if not satir is HBoxContainer:
+				satir = HBoxContainer.new()
+				satir.add_theme_constant_override("separation", 10)
+				_menu_kutu.add_child(satir)
+			dg.custom_minimum_size.x = 0
+			dg.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			dg.add_theme_font_size_override("font_size", 19)
+			satir.add_child(dg)
+		else:
+			_menu_kutu.add_child(dg)
 		_dugmeler.append(dg)
 	_secili = 0
 	_vurgula()
@@ -421,12 +433,13 @@ func _alt_ciz() -> void:
 		_panel(Rect2(px, py, 260, 58))
 		var pr: Color = P.OYUNCU[i % 2]
 		_yaz(Vector2(px + 10, py + 22), "%dP" % (i + 1), 16, pr)
-		var can: float = float(o["can"]) / S.OYUNCU_CAN
+		var can: float = float(o["can"]) / d.can_max
 		_c.draw_rect(Rect2(px + 44, py + 10, 200, 10), Color(0, 0, 0, 0.5))
 		_c.draw_rect(Rect2(px + 44, py + 10, 200 * can, 10), P.IYI if can > 0.4 else P.KOTU)
-		for m in S.SARJOR:
+		var ara: float = 200.0 / d.sarjor_max
+		for m in d.sarjor_max:
 			var dolu: bool = m < int(o["sarjor"])
-			_c.draw_rect(Rect2(px + 44 + m * 20, py + 28, 14, 10), P.FENER if dolu else Color(1, 1, 1, 0.15))
+			_c.draw_rect(Rect2(px + 44 + m * ara, py + 28, ara * 0.7, 10), P.FENER if dolu else Color(1, 1, 1, 0.15))
 		if float(o["dolum_t"]) > 0.0:
 			_yaz(Vector2(px + 44, py + 53), "dolduruluyor", 13, P.SOLUK)
 		if o["durum"] == "yerde":
@@ -488,3 +501,93 @@ func _yazi_ciz() -> void:
 var hud_acik := false
 var dokunmatik := false          # ekran tuşları açık: yazılar ve paneller onların altından kaçar
 var ipucu_satirlari: Array = []
+
+## Market kartındaki resim. Ölçü: 15 birim yarıçap.
+static func urun_ciz(c: Control, id: String, r: Rect2) -> void:
+	var k := preload("res://scripts/oyun/kayit.gd").new(c)
+	k.draw_set_transform(r.get_center(), 0.0, Vector2.ONE * r.size.x / 30.0)
+	match id:
+		"sandik", "kemer":
+			var n := 5 if id == "kemer" else 3
+			for i in n:
+				var x := (i - (n - 1) * 0.5) * (5.4 if id == "kemer" else 6.5)
+				k.draw_rect(Rect2(x - 2, -4, 4, 11), Color("#c99a3a"))
+				k.draw_colored_polygon(PackedVector2Array([Vector2(x - 2, -4), Vector2(x, -10), Vector2(x + 2, -4)]), Color("#e8cf8a"))
+			if id == "kemer":
+				k.draw_rect(Rect2(-14, -1, 28, 5), Color("#7a4a2c"))
+			else:
+				k.draw_rect(Rect2(-13, 2, 26, 11), Color("#6b4a2f"))
+				k.draw_rect(Rect2(-13, 6, 26, 2), Color("#8d6844"))
+		"kazan":
+			k.draw_circle(Vector2(0, 1), 12.0, P.METAL_ACIK)
+			k.draw_circle(Vector2(0, 1), 9.5, Color("#f3ead6"))
+			k.draw_arc(Vector2(0, 1), 7.5, -PI * 0.35, PI * 0.15, 12, P.KOTU, 2.4)
+			k.draw_line(Vector2(0, 1), Vector2(6, -3), P.TREN_SIYAH, 1.8)
+			k.draw_circle(Vector2(0, 1), 1.8, P.TREN_SIYAH)
+		"erken":
+			k.draw_set_transform(r.get_center(), -0.25, Vector2.ONE * r.size.x / 30.0)
+			k.draw_rect(Rect2(-13, -7, 26, 14), P.PENCERE)
+			k.draw_circle(Vector2(-13, 0), 3.0, Color("#101828"))
+			k.draw_circle(Vector2(13, 0), 3.0, Color("#101828"))
+			k.draw_dashed_line(Vector2(5, -7), Vector2(5, 7), Color("#8a5a14"), 1.4, 2.0)
+			k.draw_rect(Rect2(-8, -3, 10, 2), Color("#8a5a14"))
+			k.draw_rect(Rect2(-8, 1, 7, 2), Color("#8a5a14"))
+		"sargi":
+			k.draw_rect(Rect2(-12, -7, 24, 18), Color("#e9eef2"))
+			k.draw_rect(Rect2(-5, -11, 10, 4), P.METAL)
+			k.draw_rect(Rect2(-2, -3, 4, 11), P.KOTU)
+			k.draw_rect(Rect2(-6, 0.5, 12, 4), P.KOTU)
+		"kiralik", "yag":
+			k.draw_rect(Rect2(-13, 5, 26, 6), P.METAL)
+			k.draw_circle(Vector2(0, 3), 7.5, P.METAL_ACIK)
+			k.draw_line(Vector2(2, 0), Vector2(14, -6), P.METAL_ACIK.lightened(0.2), 4.0)
+			if id == "yag":
+				k.draw_colored_polygon(PackedVector2Array([Vector2(-8, -13), Vector2(-4, -5), Vector2(-8, -2), Vector2(-12, -5)]), P.FENER)
+		"sarjor":
+			k.draw_colored_polygon(PackedVector2Array([Vector2(-6, -12), Vector2(4, -12), Vector2(8, 12), Vector2(-3, 12)]), P.METAL)
+			for i in 4:
+				k.draw_line(Vector2(-3 + i * 0.8, -8 + i * 5), Vector2(4 + i * 0.8, -8 + i * 5), P.FENER, 1.8)
+		"yelek":
+			k.draw_colored_polygon(PackedVector2Array([Vector2(-11, -8), Vector2(-5, -12), Vector2(0, -7), Vector2(5, -12), Vector2(11, -8), Vector2(10, 12), Vector2(-10, 12)]), Color("#4d6a8f"))
+			k.draw_line(Vector2(0, -7), Vector2(0, 12), P.TREN_SIYAH, 1.4)
+			for i in 2:
+				k.draw_rect(Rect2(-8 + i * 10, 2, 6, 5), Color("#35507a"))
+		"kurek":
+			k.draw_line(Vector2(10, -13), Vector2(-3, 3), Color("#a87b4a"), 3.0)
+			k.draw_colored_polygon(PackedVector2Array([Vector2(-7, -2), Vector2(2, 6), Vector2(-4, 13), Vector2(-13, 11), Vector2(-13, 4)]), P.METAL_ACIK)
+		"sac":
+			k.draw_rect(Rect2(-12, -10, 24, 20), P.METAL)
+			k.draw_rect(Rect2(-12, -10, 24, 4), P.METAL_ACIK)
+			for x in [-9, 9]:
+				for y in [-7, 7]:
+					k.draw_circle(Vector2(x, y), 1.6, P.TREN_SIYAH)
+		"mahmuz":
+			k.draw_colored_polygon(PackedVector2Array([Vector2(-10, -10), Vector2(13, 11), Vector2(-10, 11)]), P.METAL_ACIK)
+			for i in 3:
+				k.draw_line(Vector2(-6 + i * 5, -5 + i * 5), Vector2(-6 + i * 5, 11), P.TREN_SIYAH, 1.6)
+			k.draw_circle(Vector2(10, 0), 2.6, P.KAR)
+			k.draw_circle(Vector2(5, -8), 2.0, P.KAR)
+		"far":
+			k.draw_colored_polygon(PackedVector2Array([Vector2(-3, -4), Vector2(14, -11), Vector2(14, 11), Vector2(-3, 4)]), Color(P.FENER, 0.35))
+			k.draw_circle(Vector2(-5, 0), 8.0, P.METAL)
+			k.draw_circle(Vector2(-4, 0), 5.5, P.PENCERE)
+		"diken":
+			k.draw_rect(Rect2(-3, -11, 5, 22), P.METAL)
+			for i in 4:
+				k.draw_colored_polygon(PackedVector2Array([Vector2(-3, -10 + i * 5.4), Vector2(-13, -7.5 + i * 5.4), Vector2(-3, -5 + i * 5.4)]), P.KOTU.lerp(P.METAL_ACIK, 0.6))
+			k.draw_rect(Rect2(2, -3, 11, 6), P.TREN_SIYAH.lightened(0.25))
+		"duduk":
+			k.draw_rect(Rect2(-6, -2, 9, 13), Color("#c99a3a"))
+			k.draw_rect(Rect2(-8, -5, 13, 4), Color("#e8cf8a"))
+			for i in 3:
+				k.draw_arc(Vector2(-1, -5), 5.0 + i * 3.6, -PI * 0.42, -PI * 0.08, 10, Color(P.BUHAR, 0.95 - i * 0.25), 1.8)
+		"boya_gece", "boya_cam", "boya_kar":
+			var b: Array = P.BOYA[id]
+			k.draw_rect(Rect2(-13, -9, 11, 16), b[0])
+			k.draw_rect(Rect2(-11, -6, 6, 5), P.PENCERE)
+			k.draw_rect(Rect2(-2, -2, 14, 9), P.TREN_SIYAH.lightened(0.18))
+			k.draw_rect(Rect2(-2, 0, 14, 2), b[1])
+			k.draw_rect(Rect2(7, -9, 4, 7), P.TREN_SIYAH.lightened(0.18))
+			for x in [-9, -1, 8]:
+				k.draw_circle(Vector2(x, 9), 3.6, P.METAL)
+	k.bas(c)

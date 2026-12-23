@@ -17,6 +17,7 @@ var arayuz
 var ses
 var durum := "menu"            # menu | oyun | duraklat | sonuc | yardim | sahne
 var dokun: CanvasLayer        # telefon tuşları
+var market: CanvasLayer            # menüde ve sonuçta depodaki hurdayla alışveriş
 var ortak: CanvasLayer             # dil, ses seviyesi, paylaşma
 var ara: CanvasLayer               # ara sahne bantları ve yazısı
 var sahneler
@@ -27,7 +28,7 @@ var hizli := 1                  # oto: adım çarpanı
 var _birikim := 0.0
 var _bekleyen: Array = []       # arayüzden gelen satın alma / kalkış
 var _tohum := 1
-var kayit := {"en_iyi_yolcu": 0, "en_uzak": 0.0, "zafer": 0, "top_yol": 0.0, "top_oldurulen": 0, "loko": "kizil"}
+var kayit := {"en_iyi_yolcu": 0, "en_uzak": 0.0, "zafer": 0, "top_yol": 0.0, "top_oldurulen": 0, "loko": "kizil", "market": {}}
 var ayar := {"ses": true, "muzik": true, "sarsinti": true}
 
 func _ready() -> void:
@@ -53,11 +54,12 @@ func _ready() -> void:
 		"Work With Sounds (Technical Museum of Slovenia) · Wikimedia Commons · CC BY 4.0",
 		"Dillon Becker · Super Dialogue Audio Pack · dillonbecker.itch.io · CC BY 4.0", "PhlegmLee · Horror Sound Pack · phlegmlee.itch.io · CC0",
 		"rubberduck · 25 CC0 bang SFX · opengameart.org · CC0", "Ci · 400 Sounds Pack · ci.itch.io · CC0", "Anthousai, newagesoup · Freesound · CC0"]
-	ortak.menude = func() -> bool: return durum in ["menu", "yardim", "duraklat"]
+	ortak.menude = func() -> bool: return durum in ["menu", "yardim", "duraklat"] and not market.acik
 	ortak.alt_ekran = func() -> bool: return durum == "yardim"
 	ortak.paylas = _paylas_metni
 	ortak.kose = Vector2(1, 1)
 	add_child(ortak)
+	_market_kur()
 	ara = preload("res://scripts/oyun/ara_sahne.gd").new()
 	add_child(ara)
 	sahneler = preload("res://scripts/oyun/sahneler.gd").new(self)
@@ -80,6 +82,7 @@ func _ready() -> void:
 ## Menü arkasında akan tren (oyun simülasyonu, oyuncusuz bot).
 func _vitrin() -> void:
 	dunya = Dunya.new(3, 1, kayit["loko"])
+	dunya.boya = market.secili("boya")
 	dunya.oyuncular[0]["x"] = -6.0
 	botlar = [Bot.new(0, "vitrin")]
 	sahne.kur(dunya)
@@ -100,12 +103,47 @@ func ana_menu() -> void:
 	if sirada != "":
 		alt += "\n" + _loko_sart(sirada)
 	var s := [["Tek kişi", "tek"], ["İki kişi (aynı klavye)", "iki"], ["Nasıl oynanır", "yardim"], ["Hikâye", "hikaye"],
-		["Ses: " + ("açık" if ayar["ses"] else "kapalı"), "ses"], ["Müzik: " + ("açık" if ayar["muzik"] else "kapalı"), "muzik"], ["Sarsıntı: " + ("açık" if ayar["sarsinti"] else "kapalı"), "sarsinti"]]
+		["Ses: " + ("açık" if ayar["ses"] else "kapalı"), "ses", true], ["Müzik: " + ("açık" if ayar["muzik"] else "kapalı"), "muzik", true], ["Sarsıntı: " + ("açık" if ayar["sarsinti"] else "kapalı"), "sarsinti", true]]
+	s.insert(2, ["Market  ·  %d hurda" % market.para(), "market"])
 	if _acik_lokolar().size() > 1:
 		s.insert(2, ["Lokomotif: %s" % lk["ad"], "loko"])
 	if not OS.has_feature("web"):
 		s.append(["Çıkış", "cikis"])
 	arayuz.menu_goster("BUZ HATTI", alt, s)
+
+# --- market ---
+func _market_kur() -> void:
+	market = preload("res://scripts/oyun/market.gd").new()
+	market.urunler = S.MARKET
+	market.depo = kayit["market"]
+	market.para_adi = "hurda"
+	market.esikler = S.MARKET_ESIK
+	market.puan = func() -> int: return int(float(kayit["top_yol"]) / S.PUAN_YOL) + int(kayit["top_oldurulen"]) / S.PUAN_ZOMBI + int(kayit["zafer"]) * S.PUAN_ZAFER
+	market.para_yolu = "Kalan hurdanın onda biri, her istasyon 4, her yolcu 1 hurda getirir."
+	market.puan_yolu = "Her 100 metre 1, her 5 zombi 1, Son Durak'a varış 40 puan. Seviye yükseldikçe yeni ürün açılır."
+	market.kaydet = _kaydet
+	market.yazi = arayuz.yazi_tipi
+	market.renk = {"zemin": Color("#101828"), "kart": Color("#1a2438"), "kenar": Color("#3d4c69"), "yazi": P.YAZI, "soluk": Color("#b4c0d1"), "vurgu": P.FENER, "uyari": Color("#ff8a7a")}
+	market.ses = func(ad: String) -> void: ses.cal({"al": "satin", "olmaz": "bos", "tus": "tus"}[ad], -7.0)
+	market.simge = arayuz.urun_ciz
+	market.kapaninca = func() -> void:
+		arayuz.visible = true
+		if durum == "menu":
+			_vitrin()
+			ana_menu()
+	add_child(market)
+
+## Sefere götürülenler: tek seferlikler çantadan çıkar. Otomatik turlar kayda dokunmaz.
+func _getirilen() -> Dictionary:
+	var c := {}
+	if has_node("Oto"):
+		return c
+	for u: Dictionary in S.MARKET:
+		var n: int = market.kullan(u["id"]) if u.get("tek", false) else market.adet(u["id"])
+		if n > 0:
+			c[u["id"]] = n
+	_kaydet()
+	return c
 
 func _loko_acik(ad: String) -> bool:
 	var sart: Array = S.LOKO[ad]["sart"]
@@ -133,7 +171,8 @@ func _loko_sart(ad: String) -> String:
 func yeni_oyun(n: int, tohum: int = -1) -> void:
 	oyuncu_sayisi = n
 	_tohum = tohum if tohum >= 0 else (_tohum * 7919 + 13) % 100000
-	dunya = Dunya.new(_tohum, n, kayit["loko"])
+	dunya = Dunya.new(_tohum, n, kayit["loko"], _getirilen())
+	dunya.boya = market.secili("boya")
 	botlar = []
 	sahne.kur(dunya)
 	arayuz.d = dunya
@@ -181,6 +220,9 @@ func _secim(ad: String) -> void:
 			_vitrin()
 			ana_menu()
 			arayuz.menu_sec(2)
+		"market":
+			arayuz.visible = false
+			market.ac()
 		"tekrar":
 			yeni_oyun(oyuncu_sayisi)
 		"kalkis":
@@ -236,6 +278,8 @@ func _dokun_duzen() -> Array:
 	return [{"ad": "Ateş", "tus": KEY_J}, {"ad": "Kürek", "tus": KEY_E}, {"ad": "Eğil", "tus": KEY_S}, {"ad": "Doldur", "tus": KEY_R}]
 
 func _unhandled_input(e: InputEvent) -> void:
+	if market.acik:
+		return
 	Girdi.olay(e)
 	if e is InputEventMouseMotion:
 		fare_aktif = true
@@ -370,6 +414,9 @@ func _olay(e: Dictionary) -> void:
 			ses.cal("vuruldu", -6.0)
 		"dustu_oyuncu":
 			arayuz.olay("YERE DÜŞTÜN", "arkadaşın Sağ Shift / E ile kaldırabilir" if oyuncu_sayisi > 1 else "", P.KOTU, 2.0)
+		"sargi":
+			ses.cal("satin", -6.0, 0.8)
+			arayuz.olay("AYAĞA KALKTIN", "Sargı çantası işe yaradı", P.IYI, 2.0)
 		"suru":
 			ses.cal("suru", -8.0)
 			arayuz.olay("SÜRÜ GELİYOR", "%d zombi arkadan koşuyor — basıncı artır" % int(e["n"]), P.KOTU, 2.2)
@@ -419,6 +466,7 @@ func _sonuc(zafer: bool) -> void:
 	ses.cal("zafer" if zafer else "yenilgi", -4.0)
 	var yolcu: int = dunya.teslim if zafer else 0
 	var yeni := false
+	var eski_puan: int = market.puan.call()
 	if zafer:
 		kayit["zafer"] = int(kayit["zafer"]) + 1
 		if yolcu > int(kayit["en_iyi_yolcu"]):
@@ -429,6 +477,8 @@ func _sonuc(zafer: bool) -> void:
 		yeni = true
 	var ist: Dictionary = dunya.istatistik
 	var onceki_acik := _acik_lokolar()
+	var depoya: int = dunya.depo_kazanci()
+	market.para_ekle(depoya)
 	kayit["top_yol"] = float(kayit["top_yol"]) + dunya.yol
 	kayit["top_oldurulen"] = int(kayit["top_oldurulen"]) + int(ist["oldurulen"])
 	if zafer and int(kayit["zafer"]) == 1:
@@ -449,11 +499,15 @@ func _sonuc(zafer: bool) -> void:
 		dk, sn, ist["oldurulen"], ist["tunel"], ist["geride_kalan"], ist["kopan_vagon"], ist["kaybedilen_yolcu"]]
 	if yeni:
 		alt += "\nYeni rekor!"
+	alt += "\nDepoya %d hurda · Seviye %d" % [depoya, market.sev()]
+	var acilan: Array = market.acilanlar(eski_puan, market.puan.call())
+	if not acilan.is_empty():
+		alt += "\nMarkette yeni: %s" % ", ".join(acilan.slice(0, 3).map(func(a: String) -> String: return tr(a)))
 	for a in yeni_loko:
 		alt += "\nYENİ LOKOMOTİF: %s (%s)" % [S.LOKO[a]["ad"], S.LOKO[a]["bilgi"]]
 	if yeni_loko.is_empty() and _siradaki_loko() != "":
 		alt += "\n" + _loko_sart(_siradaki_loko())
-	arayuz.menu_goster("VARDIK!" if zafer else "HAT KESİLDİ", alt, [["Tekrar", "tekrar"], ["Ana menü", "menu"]],
+	arayuz.menu_goster("VARDIK!" if zafer else "HAT KESİLDİ", alt, [["Tekrar", "tekrar"], ["Market", "market"], ["Ana menü", "menu"]],
 		P.IYI if zafer else P.KOTU)
 
 func _yukle() -> void:

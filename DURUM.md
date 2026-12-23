@@ -3,7 +3,7 @@
 Godot 4.7.2, 2B yan görünüş, Compatibility. Karlı gecede tren savunması. Görseller kodla üretilir; sesler gerçek kayıt (`ses/KAYNAK.txt`); müzik CC0 (`muzik/KAYNAK.txt`).
 
 - **Tamamlanma (tahmin):** %75. Oynanabilir prototip; elle (insan) oynanmadı, botlarla ve otomatik turla doğrulandı.
-- **Sürüm:** 0.6.0 (22.12.2026): tüneller, hat seçimi, oyun kolu, müzik.
+- **Sürüm:** 0.10.0 (23.12.2026): market.
 - **Son yedek:** `_yedek\gece-vagonu_20261219-041201_v0-1-1-arayuz.zip`. Kalan: insan testi.
 - **Yayın görselleri:** `yayin-gorsel\` (ekran-1..4, afis, kapak, ikon; `-- --oto=yayin` ile üretilir).
 
@@ -80,3 +80,12 @@ godot --path .
 
 - `ses/` 25 yeni OGG (~330 KB), kaynak `ses/KAYNAK.txt`. Tren üç döngü (`TREN_VURUS`: saniyede 1,74 / 3,49 / 5,18 buhar vuruşu); `dongu()` hıza göre ikisi arasında geçer. Yavaş döngü aynı kaydın vuruşlarından dizildi. Kodla kalanlar: zafer, yenilgi, menü tıkı.
 - `cal()` dizi verilen sesten her seferinde birini seçer. Sesli kayıtla düzeylere bakıldı; kulakla dinlenmedi.
+
+## v0.10.0 (23.12.2026): market
+
+- Menüde ve sonuç ekranında **Market** (`scripts/oyun/market.gd`, ortak bileşen; ürünler `S.MARKET`, seviye eşikleri `S.MARKET_ESIK`). Kayıt: `kayit["market"]` = para, al, sec, gor; eski kayıtlar aynen açılır.
+- **Para:** depodaki hurda. Sefer bitince kalan hurdanın onda biri + istasyon başına 4 + ulaştırılan yolcu başına 1 (`depo_kazanci`). İstasyon dükkânı ve lokomotif açılımı değişmedi.
+- **Seviye:** toplam yol / 100 m + öldürülen / 5 + varış x 40. Eski oyuncunun ilerlemesi seviyeye sayılır.
+- Tek seferlikler sefer başında çantadan çıkar, kalıcılar her seferde işler. İki kişide ikisine de işler (aynı takım). Otomatik turlar (`Oto`) kayda dokunmaz.
+- **Web kaydı:** `use_custom_user_dir` açıkken tarayıcı kaydı saklamıyordu; `config/use_custom_user_dir.web=false` ile düzeldi.
+- Bot, 5 tohum: sıradan profil ürünsüz 2/5, bütün ürünlerle 5/5 varış; varan sefer 67-107 hurda getirir. Ekranlar: `-- --oto=market [--dil=en]`.

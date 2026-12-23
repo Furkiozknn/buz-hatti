@@ -91,3 +91,33 @@ const HAT := {
 	"koy": {"ad": "Köy hattı", "tunel": 2, "suru": 1.0, "yan": 1.7, "kayip": 1.0, "menzil": 1.0, "hurda": 0, "komur": 0, "yolcu": 4,
 		"bilgi": "2 tünel, yandan zombi, +4 yolcu"},
 }
+
+# market: seferlerden depoya gelen hurdayla alınır. "tek" olanlar bir sonraki seferde harcanır, ötekiler kalıcıdır.
+const MARKET := [
+	{"id": "sandik", "ad": "Mermi sandığı", "acik": "Yola 40 mermi fazla ile çıkarsın.", "fiyat": 6, "sev": 1, "sinir": 2, "tek": true},
+	{"id": "kazan", "ad": "Sıcak kazan", "acik": "Yola tam basınçla çıkarsın.", "fiyat": 6, "sev": 1, "sinir": 1, "tek": true},
+	{"id": "erken", "ad": "Erken bilet", "acik": "İlk vagona 3 yolcu fazla biner.", "fiyat": 10, "sev": 2, "sinir": 1, "tek": true},
+	{"id": "sargi", "ad": "Sargı çantası", "acik": "Yere düşen bir kez 40 canla kendiliğinden kalkar.", "fiyat": 14, "sev": 2, "sinir": 2, "tek": true},
+	{"id": "kiralik", "ad": "Kiralık taret", "acik": "Bir seferlik: trenin arkasına taretli vagon takılır.", "fiyat": 30, "sev": 3, "sinir": 1, "tek": true},
+	{"id": "kemer", "ad": "Mermi kemeri", "acik": "Kalıcı: her kademe sefer başında 30 mermi ekler.", "fiyat": [35, 60, 95], "sev": [2, 4, 6], "sinir": 3},
+	{"id": "sarjor", "ad": "Uzun şarjör", "acik": "Kalıcı: her kademe şarjöre 2 mermi ekler.", "fiyat": [45, 85], "sev": [3, 5], "sinir": 2},
+	{"id": "yelek", "ad": "Kalın yelek", "acik": "Kalıcı: her kademe canını 20 artırır.", "fiyat": [50, 90], "sev": [3, 6], "sinir": 2},
+	{"id": "kurek", "ad": "Geniş kürek", "acik": "Kalıcı: her kürek dörtte bir daha çok basınç verir.", "fiyat": 55, "sev": 2, "sinir": 1, "ozel": true},
+	{"id": "sac", "ad": "Sac kaplama", "acik": "Kalıcı: her kademe lokomotifin canını 40 artırır.", "fiyat": [50, 95], "sev": [2, 5], "sinir": 2, "ozel": true},
+	{"id": "mahmuz", "ad": "Kar mahmuzu", "acik": "Kalıcı: öndeki çelik bıçak, yandan atlayan zombilerin yarısını savurur.", "fiyat": 75, "sev": 3, "sinir": 1, "ozel": true},
+	{"id": "far", "ad": "Sis farı", "acik": "Kalıcı: tipi hattında menzilin kısalmaz.", "fiyat": 60, "sev": 4, "sinir": 1, "ozel": true},
+	{"id": "yag", "ad": "Yağlı taret", "acik": "Kalıcı: taretler üçte bir daha sık ateş eder.", "fiyat": 90, "sev": 5, "sinir": 1, "ozel": true},
+	{"id": "diken", "ad": "Dikenli tampon", "acik": "Kalıcı: son vagona yapışan zombiler yara alır.", "fiyat": 120, "sev": 6, "sinir": 1, "ozel": true},
+	{"id": "duduk", "ad": "Kurt düdüğü", "acik": "Kalıcı: düdük sürüyü ürkütür, her sürü dörtte bir eksik gelir.", "fiyat": 150, "sev": 7, "sinir": 1, "ozel": true},
+	{"id": "boya_gece", "ad": "Gece mavisi boya", "acik": "Görünüş: lokomotif gece mavisi olur.", "fiyat": 40, "sev": 2, "sinir": 1, "ozel": true, "grup": "boya"},
+	{"id": "boya_cam", "ad": "Çam yeşili boya", "acik": "Görünüş: lokomotif çam yeşili olur.", "fiyat": 40, "sev": 4, "sinir": 1, "ozel": true, "grup": "boya"},
+	{"id": "boya_kar", "ad": "Kar beyazı boya", "acik": "Görünüş: lokomotif kar beyazı olur.", "fiyat": 60, "sev": 6, "sinir": 1, "ozel": true, "grup": "boya"},
+]
+const MARKET_ESIK := [40, 120, 260, 460, 740, 1100, 1600]   # 2-8. seviye için gereken puan
+const PUAN_YOL := 100.0        # her 100 metre 1 puan
+const PUAN_ZOMBI := 5          # her 5 zombi 1 puan
+const PUAN_ZAFER := 40
+const DEPO_ORAN := 0.1         # kalan hurdanın depoya giden payı
+const DEPO_ISTASYON := 4
+const SARGI_CAN := 40.0
+const DIKEN_HASAR := 0.5       # saniyede

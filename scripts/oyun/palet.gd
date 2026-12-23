@@ -20,6 +20,8 @@ const TREN := Color("#a63d2a")       # pas kırmızısı
 ## Lokomotif boyaları (S.LOKO sırasıyla): [gövde, kuşak]
 const LOKO := {"kizil": [Color("#a63d2a"), Color("#a63d2a")], "ruzgar": [Color("#2f7f8c"), Color("#9fd8d6")],
 	"kale": [Color("#5b6470"), Color("#c9a24a")], "simsek": [Color("#c8932b"), Color("#f0cf6a")]}
+## Marketten alınan boyalar: [gövde, kuşak]
+const BOYA := {"boya_gece": [Color("#2b3f78"), Color("#8fa8e8")], "boya_cam": [Color("#2f6b45"), Color("#b8d48a")], "boya_kar": [Color("#c9d3de"), Color("#c0563f")]}
 const TREN_KOYU := Color("#5a2219")
 const TREN_SIYAH := Color("#22191a")
 const METAL := Color("#5c6670")

@@ -260,7 +260,7 @@ func _manzara_guncelle(ek: Vector2) -> void:
 	m.set_shader_parameter("tunel_y", zemin_y - (S.CATI + S.TUNEL_TAVAN) * olcek)
 
 func _tren_guncelle() -> void:
-	var im := [d.loko, d.vagonlar.size(), d.arka()]
+	var im := [d.loko, d.boya, d.vagonlar.size(), d.arka()]
 	for v in d.vagonlar:
 		var oran: float = float(v["can"]) / float(v["can_max"])
 		im.append_array([v["tur"], ceil(float(v["yolcu"]) / 1.5), oran < 0.6, oran < 0.3])
