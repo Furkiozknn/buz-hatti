@@ -10,7 +10,7 @@ Godot 4.7.2, 2B yan görünüş, Compatibility. Karlı gecede tren savunması. G
 ## Çalıştırma
 
 ```powershell
-godot --path "D:\Claude Code\oyunlar\gece-vagonu"
+godot --path .
 ```
 
 - Testler: `godot --headless --path . --script res://tests/test_cekirdek.gd` (32/32)
