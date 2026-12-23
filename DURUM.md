@@ -1,6 +1,6 @@
 # Buz Hattı (gece-vagonu) — durum (22.12.2026)
 
-Godot 4.7.2, 2B yan görünüş, Compatibility. Karlı gecede tren savunması. Görsel ve ses efektleri kodla üretilir; müzik CC0 (`muzik/KAYNAK.txt`).
+Godot 4.7.2, 2B yan görünüş, Compatibility. Karlı gecede tren savunması. Görseller kodla üretilir; sesler gerçek kayıt (`ses/KAYNAK.txt`); müzik CC0 (`muzik/KAYNAK.txt`).
 
 - **Tamamlanma (tahmin):** %75. Oynanabilir prototip; elle (insan) oynanmadı, botlarla ve otomatik turla doğrulandı.
 - **Sürüm:** 0.6.0 (22.12.2026): tüneller, hat seçimi, oyun kolu, müzik.
@@ -75,3 +75,8 @@ godot --path .
 
 ## v0.8.0 (23.12.2026)
 - Yeni görünüm: ay ışığı alan karlı dağlar, karlı çamlar, ayrıntılı vagon ve lokomotifler, yumuşak buhar ve far ışığı. Telefon ve tablette iki kat akıcı.
+
+## v0.9.0 (23.12.2026): gerçek sesler
+
+- `ses/` 25 yeni OGG (~330 KB), kaynak `ses/KAYNAK.txt`. Tren üç döngü (`TREN_VURUS`: saniyede 1,74 / 3,49 / 5,18 buhar vuruşu); `dongu()` hıza göre ikisi arasında geçer. Yavaş döngü aynı kaydın vuruşlarından dizildi. Kodla kalanlar: zafer, yenilgi, menü tıkı.
+- `cal()` dizi verilen sesten her seferinde birini seçer. Sesli kayıtla düzeylere bakıldı; kulakla dinlenmedi.

@@ -48,7 +48,11 @@ func _ready() -> void:
 	ortak = preload("res://scripts/oyun/ortak.gd").new()
 	ortak.taban = 0.6
 	ortak.adres = "https://furkiozknn.github.io/buz-hatti/"
-	ortak.kaynak = ["Abstraction · FREE Music Loop Bundle · tallbeard.itch.io · CC0", "Polar_34 · Ambient Sound Effects · polar-34.itch.io · CC0"]
+	ortak.kaynak = ["Abstraction · FREE Music Loop Bundle · tallbeard.itch.io · CC0", "Polar_34 · Ambient Sound Effects · polar-34.itch.io · CC0",
+		"Work With Sounds (Konrad Gutkowski, Torsten Nilsson) · Wikimedia Commons · CC BY 4.0",
+		"Work With Sounds (Technical Museum of Slovenia) · Wikimedia Commons · CC BY 4.0",
+		"Dillon Becker · Super Dialogue Audio Pack · dillonbecker.itch.io · CC BY 4.0", "PhlegmLee · Horror Sound Pack · phlegmlee.itch.io · CC0",
+		"rubberduck · 25 CC0 bang SFX · opengameart.org · CC0", "Ci · 400 Sounds Pack · ci.itch.io · CC0", "Anthousai, newagesoup · Freesound · CC0"]
 	ortak.menude = func() -> bool: return durum in ["menu", "yardim", "duraklat"]
 	ortak.alt_ekran = func() -> bool: return durum == "yardim"
 	ortak.paylas = _paylas_metni

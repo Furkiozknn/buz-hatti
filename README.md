@@ -57,7 +57,7 @@ Testler: `godot --headless --path . --script res://tests/test_cekirdek.gd`
 - `tests/`: çekirdek testleri ve oyuncu profili benzetimi
 - `DURUM.md`: durum
 
-Görseller ve ses efektleri kodla üretilir; tek hazır varlık müziktir.
+Görseller kodla üretilir; sesler ve müzik hazır kayıttır (kaynaklar aşağıda).
 
 ## Bilinen eksikler
 
@@ -78,6 +78,7 @@ Prototip. İçerik az: tek zombi seti, üç vagon türü. Gerçek oyun koluyla d
 - `v0.6.0`: tipi uğultusu ve kazan ateşi hazır ses kaydı; geri tuşu "Nasıl oynanır" sayfasından menüye döner. Menüdeki sürüm yazısına dokununca hazır varlıkların kaynakları açılır.
 - `v0.7.0`: kısa ara sahneler: karlı hatta giriş, yol üstünde bir dönüm noktası ve yolculuğun iki sonu. Dokunuş ya da tuş hemen geçer; girişi menüdeki Hikâye düğmesi yeniden oynatır.
 - `v0.8.0`: yeni görünüm: ay ışığı alan karlı dağlar, karlı çamlar, ayrıntılı vagon ve lokomotifler, yumuşak buhar ve far ışığı. Telefon ve tablette iki kat akıcı.
+- `v0.9.0`: gerçek ses kayıtları: hıza göre değişen buharlı lokomotif, tren düdüğü, istasyon çanı, kömür küreği, tüfek ve taret, kopan vagon ve zombi hırıltısı.
 
 ## Lisans
 
@@ -86,3 +87,5 @@ Kod MIT. Bkz. [LICENSE](LICENSE).
 Müzik: "Sketchbook 2024-03-30_01", Abstraction (Tallbeard Studios), [FREE Music Loop Bundle](https://tallbeard.itch.io/music-loop-bundle), CC0. Ayrıntı: `muzik/KAYNAK.txt`.
 
 Tipi ve ateş sesi: Polar_34, [Ambient Sound Effects](https://polar-34.itch.io/ambient-sfx), CC0. Ayrıntı: `ses/KAYNAK.txt`.
+
+Öteki sesler (ayrıntı `ses/KAYNAK.txt`): lokomotif, düdük, çan, kürek ve buhar Work With Sounds (Konrad Gutkowski, Torsten Nilsson, Technical Museum of Slovenia), Wikimedia Commons, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); yaralanma Dillon Becker, [Super Dialogue Audio Pack](https://dillonbecker.itch.io/sdap), CC BY 4.0; zombiler PhlegmLee, [Horror Sound Pack](https://phlegmlee.itch.io/horror-sound-pack), CC0; atış rubberduck, [25 CC0 bang](https://opengameart.org/content/25-cc0-bang-firework-sfx), CC0; vuruş ve doldurma Ci, [400 Sounds Pack](https://ci.itch.io/400-sounds-pack), CC0; metal Anthousai, newagesoup, Freesound, CC0. Kayıtlar kesildi ve seviyeleri eşitlendi.

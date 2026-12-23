@@ -1,3 +1,45 @@
 tipi.ogg ("wind1" ve "wind2" üst üste, döngü), ates.ogg ("fire"): Polar_34
 Paket: Ambient Sound Effects, https://polar-34.itch.io/ambient-sfx
 Lisans: CC0 (kamu malı)
+
+tren_yavas, tren_orta, tren_hizli.ogg: "WWS PrussianpassengersteamlocomotiveP-8"
+Paket: Work With Sounds / Konrad Gutkowski, https://commons.wikimedia.org/wiki/File:WWS_PrussianpassengersteamlocomotiveP-8.ogg
+Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+tren_yavas, kopma.ogg: "WWS SteamlocomotiveS06-018Steamrelease"
+Paket: Work With Sounds / Technical Museum of Slovenia, https://commons.wikimedia.org/wiki/File:WWS_SteamlocomotiveS06-018Steamrelease.ogg
+Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+duduk1, duduk2.ogg: "WWS SteamWhistle"
+Paket: Work With Sounds / Konrad Gutkowski, https://commons.wikimedia.org/wiki/File:WWS_SteamWhistle.ogg
+Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+can.ogg: "WWS Signalbell"
+Paket: Work With Sounds / Konrad Gutkowski, https://commons.wikimedia.org/wiki/File:WWS_Signalbell.ogg
+Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+kurek1, kurek2, kurek3.ogg: "WWS Shovelingcoalintheboiler"
+Paket: Work With Sounds / Torsten Nilsson, https://commons.wikimedia.org/wiki/File:WWS_Shovelingcoalintheboiler.ogg
+Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+tamir1.ogg: "hit - metallic - metal pipe 01" (Anthousai, https://freesound.org/people/Anthousai/sounds/406556/); tamir2.ogg: "small-metal-hit-05" (newagesoup, https://freesound.org/people/newagesoup/sounds/337845/); kopma.ogg: "hit - metallic - trailer - back of metal trailer 01" (Anthousai, https://freesound.org/people/Anthousai/sounds/406528/)
+Paket: Understar CC0 Sound Effects (Freesound kayıtları), https://nextgenrungames.itch.io/nextgen-cc0-game-audio-bundle
+Lisans: CC0 (kamu malı)
+
+kopma.ogg: "metal_clang"; isabet1, isabet2.ogg: "punch"; isabet1.ogg: "impact_wet"; isabet2.ogg: "splat_quick"; oldu1.ogg: "impact_wet_big"; oldu2.ogg: "crunch_splat"; bos.ogg: "metal_blunt_tap"; dolum.ogg: "weapon_equip"; hurda.ogg: "coins_gather_quick"
+Paket: 400 Sounds Pack, Ci (ci.itch.io), https://ci.itch.io/400-sounds-pack
+Lisans: CC0 (kamu malı)
+
+tufek.ogg: "bang_04"; tufek.ogg: "shot_01"; taret.ogg: "bang_08"; taret.ogg: "shot_02"
+Paket: 25 CC0 bang / firework SFX, rubberduck, https://opengameart.org/content/25-cc0-bang-firework-sfx
+Lisans: CC0 (kamu malı)
+
+aci1.ogg: "damage_1_alex"; aci2.ogg: "damage_2_ian"
+Paket: Super Dialogue Audio Pack, Dillon Becker, https://dillonbecker.itch.io/sdap
+Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+hirilti.ogg: "hirilti"; suru.ogg: "suru"
+Paket: Horror Sound Pack, PhlegmLee, https://phlegmlee.itch.io/horror-sound-pack
+Lisans: CC0 (kamu malı)
+
+Sesler kesildi, seviyeleri eşitlendi; döngülerin uçları kaynaştırıldı, bazıları üst üste bindirildi.
