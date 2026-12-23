@@ -23,6 +23,7 @@ var _kalkis: Button
 var _hat_dugme: Array = []
 var _dukkan_imlec := -1        # oyun koluyla gezilen satır (-1: kapalı)
 var _dukkan_bilgi: Label
+var _dukkan_komur: Label
 var _banner: Label
 var _banner_alt: Label
 var _banner_t := 0.0
@@ -213,6 +214,8 @@ func _dukkan_kur() -> void:
 	_dukkan_bilgi = _etiket("", 17, P.SOLUK)
 	_dukkan_bilgi.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(_dukkan_bilgi)
+	_dukkan_komur = _etiket("", 16, P.SOLUK)
+	v.add_child(_dukkan_komur)
 	for i in DUKKAN_SIRA.size():
 		var ne: String = DUKKAN_SIRA[i]
 		var b := _dugme("")
@@ -252,6 +255,9 @@ func _dukkan_guncelle() -> void:
 		return
 	_dukkan.get_child(0).get_child(0).text = S.ISTASYON_ADLARI[d.ayak] + " istasyonu"
 	_dukkan_bilgi.text = "Hurda: %d  ·  Yolcu %d/%d  ·  Kömür %d/%d" % [d.hurda, d.yolcu_sayisi(), d.koltuk(), d.komur, S.KOMUR_MAX]
+	var gk: int = d.gereken_komur()
+	_dukkan_komur.text = "Sıradaki yol yaklaşık %d kömür ister" % gk if d.komur >= gk else "Kömür yetmez: sıradaki yol yaklaşık %d ister" % gk
+	_dukkan_komur.add_theme_color_override("font_color", P.SOLUK if d.komur >= gk else P.KOTU)
 	for i in DUKKAN_SIRA.size():
 		var ne: String = DUKKAN_SIRA[i]
 		var b: Button = _dukkan_dugme[ne]
@@ -467,7 +473,7 @@ func _yazi_ciz() -> void:
 			var metin := ""
 			match tur:
 				"kurek":
-					metin = "%s basılı: kürek at (kömür harcar, basınç artar)" % tus
+					metin = "Kazan dolu: kömür yanmıyor" if d.kazan_dolu() else "%s basılı: kürek at (kömür harcar, basınç artar)" % tus
 				"ayir":
 					metin = "%s basılı: son vagonu ayır (yolcular öne geçer)" % tus
 				"tamir":

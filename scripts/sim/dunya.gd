@@ -69,6 +69,24 @@ func guc(ad: String) -> int:
 func depo_kazanci() -> int:
 	return int((hurda if ayak > 0 else maxi(hurda - S.ILK_HURDA, 0)) * S.DEPO_ORAN) + S.DEPO_ISTASYON * (ayak + (1 if durum == "zafer" else 0)) + teslim
 
+## Sefer gerçekten oynandı mı: istasyona varıldı ya da kürek atılıp zombi öldürüldü.
+func oynandi() -> bool:
+	return ayak > 0 or durum in ["istasyon", "zafer"] or (int(istatistik["kurek"]) > 0 and int(istatistik["oldurulen"]) > 0)
+
+func kurek_basinci() -> float:
+	return S.KUREK_BASINC * (1.25 if guc("kurek") > 0 else 1.0)
+
+## Kazana bir kürek daha sığmıyor.
+func kazan_dolu() -> bool:
+	return basinc + kurek_basinci() > 1.0
+
+## İstasyonda: seçili hattan sıradaki durağa orta basınçla varmak için gereken yaklaşık kömür.
+func gereken_komur() -> int:
+	var mesafe: float = S.ISTASYONLAR[mini(ayak + 1, S.ISTASYONLAR.size() - 1)] - S.ISTASYONLAR[ayak]
+	var kayip: float = S.BASINC_KAYIP * (float(S.HAT[hat_secenek[hat_secili]]["kayip"]) if not hat_secenek.is_empty() else 1.0)
+	var h: float = (S.HIZ_TABAN + S.HIZ_BASINC * S.YOL_BASINC) / pow(kutle(), 0.75)
+	return ceili(mesafe / h * kayip / kurek_basinci())
+
 func _yeni_vagon(tur: String, yolcu: int) -> Dictionary:
 	var c: float = S.VAGON[tur]["can"]
 	return {"tur": tur, "can": c, "can_max": c, "yolcu": yolcu}
@@ -393,11 +411,13 @@ func _oyuncu(i: int, k: Dictionary, dt: float) -> void:
 		match is_turu:
 			"kurek":
 				o["kurek"] = true
-				if float(o["is_t"]) >= S.KUREK_SURE:
+				if kazan_dolu():
+					o["is_t"] = 0.0        # sığmayan kürek kömürü boşa yakardı: yer açılınca atılır
+				elif float(o["is_t"]) >= S.KUREK_SURE:
 					o["is_t"] = 0.0
 					if komur > 0 and durum == "yol":
 						komur -= 1
-						basinc = minf(1.0, basinc + S.KUREK_BASINC * (1.25 if guc("kurek") > 0 else 1.0))
+						basinc += kurek_basinci()
 						istatistik["kurek"] += 1
 						_olay({"tur": "kurek", "o": i})
 			"ayir":

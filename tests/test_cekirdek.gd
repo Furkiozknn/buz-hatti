@@ -25,6 +25,7 @@ func _init() -> void:
 	_t_zafer()
 	_t_tekme()
 	_t_istasyonda_yenilgi()
+	_t_kazan()
 	_t_tunel()
 	_t_tunel_supurur()
 	_t_hat()
@@ -341,3 +342,35 @@ func _t_market() -> void:
 	ok(bos.depo_kazanci() == 0, "ilk istasyondan once beklemek hurda getirmez")
 	bos.hurda += 20
 	ok(bos.depo_kazanci() == 2, "ilk istasyondan once kazanilan hurda sayilir")
+	ok(not bos.oynandi(), "beklemek oynamak sayilmaz")
+	bos.istatistik["kurek"] = 1
+	bos.istatistik["oldurulen"] = 1
+	ok(bos.oynandi(), "kurek atip zombi olduren oynamis sayilir")
+	var ucuz := 999
+	for u: Dictionary in S.MARKET:
+		if int(u["sev"][0] if u["sev"] is Array else u["sev"]) == 1 and not u.has("kosul"):
+			ucuz = mini(ucuz, int(u["fiyat"][0] if u["fiyat"] is Array else u["fiyat"]))
+	ok(ucuz == S.ILK_SEFER, "ilk sefer en ucuz urune yeter")
+
+func _t_kazan() -> void:
+	# kazan doluyken kömür yanmaz, yer açılınca yanar
+	var kz := Dunya.new(1, 1)
+	kz.basinc = 1.0
+	kz.oyuncular[0]["x"] = (S.KABIN.x + S.KABIN.y) * 0.5
+	var k0: int = kz.komur
+	for i in 180:
+		kz.adim(S.DT, [{"etkilesim": true}])
+	ok(kz.komur == k0 and kz.oyuncular[0]["kurek"], "dolu kazan komur yakmaz")
+	for i in 900:
+		kz.zombiler.clear()
+		kz.adim(S.DT, [{"etkilesim": true}])
+	ok(kz.komur < k0 and k0 - kz.komur <= 4 and kz.basinc > 0.85, "yer acilinca kurek atilir (%d komur, basinc %.2f)" % [k0 - kz.komur, kz.basinc])
+	# istasyonda kömür hesabı: 10 kömür yetmez, tipi hattı daha çok ister
+	kz.durum = "istasyon"
+	kz.hat_secenek = ["ova", "tipi"]
+	kz.komur = 10
+	kz.hat_secili = 0
+	var gk: int = kz.gereken_komur()
+	kz.hat_secili = 1
+	print("kazan: 18 sn'de %d komur; sonraki yol %d, tipide %d" % [kz.istatistik["kurek"], gk, kz.gereken_komur()])
+	ok(gk > 14 and gk <= 30 and kz.gereken_komur() > gk, "yol icin gereken komur (%d, tipide %d)" % [gk, kz.gereken_komur()])

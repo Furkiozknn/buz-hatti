@@ -27,6 +27,7 @@ var botlar: Array = []          # otomatik oynatma için (oto.gd doldurur)
 var hizli := 1                  # oto: adım çarpanı
 var _birikim := 0.0
 var _bekleyen: Array = []       # arayüzden gelen satın alma / kalkış
+var _komur_soruldu := -1        # az kömürle kalkışın bir kez sorulduğu istasyon
 var _tohum := 1
 var kayit := {"en_iyi_yolcu": 0, "en_uzak": 0.0, "zafer": 0, "top_yol": 0.0, "top_oldurulen": 0, "loko": "kizil", "market": {}}
 var ayar := {"ses": true, "muzik": true, "sarsinti": true}
@@ -195,6 +196,7 @@ func yeni_oyun(n: int, tohum: int = -1) -> void:
 	durum = "oyun"
 	_birikim = 0.0
 	_bekleyen.clear()
+	_komur_soruldu = -1
 	arayuz.ipucu_satirlari = [
 		"Kabinde (lokomotif arkası) E basılı tut: kürek atınca basınç ve hız artar. Kürek atarken ateş edemezsin.",
 		"Sürü yetişirse son vagona vurur, sonra çatıya tırmanır. Fare: nişan, sol tık: ateş, R: doldur.",
@@ -240,7 +242,12 @@ func _secim(ad: String) -> void:
 		"tekrar":
 			yeni_oyun(oyuncu_sayisi)
 		"kalkis":
-			_bekleyen.append({"kalkis": true})
+			if dunya.komur < dunya.gereken_komur() and dunya.hurda >= int(S.DUKKAN["komur"]["fiyat"]) and dunya.cati_temiz() and _komur_soruldu != dunya.ayak:
+				_komur_soruldu = dunya.ayak
+				ses.cal("bos", -4.0)
+				arayuz.olay("KÖMÜR YETMEZ", "Yaklaşık %d gerekir, sende %d var. Yine de çıkmak için bir daha bas" % [dunya.gereken_komur(), dunya.komur], P.KOTU, 5.0)
+			else:
+				_bekleyen.append({"kalkis": true})
 		"yardim":
 			durum = "yardim"
 			arayuz.menu_goster("NASIL OYNANIR",
@@ -327,7 +334,7 @@ func _unhandled_input(e: InputEvent) -> void:
 func _duraklat() -> void:
 	if durum == "oyun" and not arayuz.menu_acik():
 		durum = "duraklat"
-		arayuz.menu_goster("DURAKLATILDI", "Ana menüye dönersen sefer biter, depoya %d hurda gider." % dunya.depo_kazanci(), [["Devam", "devam"], ["Ana menü", "menu"]])
+		arayuz.menu_goster("DURAKLATILDI", "Ana menüye dönersen sefer biter, depoya %d hurda gider." % _depoya(), [["Devam", "devam"], ["Ana menü", "menu"]])
 
 ## Oyun koluyla menü ve istasyon: yön tuşları gezer, A seçer, Y hat değiştirir, Start duraklatır.
 func _kol_dugme(b: JoyButton) -> void:
@@ -480,10 +487,17 @@ func _olay(e: Dictionary) -> void:
 func _sahne_bitti() -> void:
 	_birikim = 0.0
 
+## Depoya gidecek hurda. Oynanmış ilk sefer marketin en ucuz ürününe yetecek kadarını getirir (bir kez).
+func _depoya() -> int:
+	var n: int = dunya.depo_kazanci()
+	return maxi(n, S.ILK_SEFER - market.para()) if dunya.oynandi() and not market.depo.has("ilk") else n
+
 ## Seferin hurdasını, yolunu ve zombilerini kayda geçirir; yeni açılan lokomotifleri verir. Yarıda bırakılan sefer de sayılır.
 func _kazanci_yaz(zafer := false) -> Array:
 	var onceki_acik := _acik_lokolar()
-	market.para_ekle(dunya.depo_kazanci())
+	market.para_ekle(_depoya())
+	if dunya.oynandi():
+		market.depo["ilk"] = 1
 	kayit["en_uzak"] = maxf(float(kayit["en_uzak"]), dunya.yol)
 	kayit["top_yol"] = float(kayit["top_yol"]) + dunya.yol
 	kayit["top_oldurulen"] = int(kayit["top_oldurulen"]) + int(dunya.istatistik["oldurulen"])
@@ -511,7 +525,7 @@ func _sonuc(zafer: bool) -> void:
 		kayit["en_uzak"] = dunya.yol
 		yeni = true
 	var ist: Dictionary = dunya.istatistik
-	var depoya: int = dunya.depo_kazanci()
+	var depoya := _depoya()
 	var yeni_loko := _kazanci_yaz(zafer)
 	var dk := int(dunya.zaman) / 60
 	var sn := int(dunya.zaman) % 60

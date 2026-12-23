@@ -101,3 +101,11 @@ godot --path .
 - Paket: `D:\Claude Code\android\godot-yap.py buz-hatti` (`--dene` hızlı deneme APK'sı). Paket adı `io.github.furkiozknn.buzhatti`, izin yok. Telefona inen yaklaşık 28 MB; oyun 2,7 MB, gerisi Godot motoru. Kullanılmayan dosya bulunmadı.
 - Galaxy Tab A7'de tam çözünürlükte 60 kare/sn; dokunmatik tuşlar, geri tuşu ve ara sahne denendi.
 - Telefon düzeltmeleri (altı oyunda ortak): geri ve ses tuşları klavye sayılmaz (`klavye()`; yoksa ekran düğmeleri kalkıyordu), kaynaklar penceresini açan dokunuş onu kapatmaz.
+
+## v0.11.2 (23.12.2026): karakter testinin bulguları
+- Dolu kazan: `Dunya.kazan_dolu()` bir kürek daha sığmıyorsa kürek bekler, kömür düşmez. Kürek düğmesini basılı tutan 25 saniyede bütün kömürü bitiriyordu; şimdi tam basınçta yaklaşık 9 saniyede 1 kömür yanar.
+- Kömür hesabı: `gereken_komur()` sıradaki yolu orta basınçla (`YOL_BASINC`) ve treni ağırlığıyla hesaplar; iki vagonla Ayaz-Çamlık 21, tipide 27.
+- Az kömürle kalkış, kömür alacak hurda varken istasyon başına bir kez sorulur (`_komur_soruldu`); ikinci basış çıkar.
+- İlk sefer: `ana.gd` `_depoya()` oynanmış ilk seferi `S.ILK_SEFER` (6) hurdaya tamamlar, bir kez (`market.depo["ilk"]`). Oynanmış: istasyona varmış ya da kürek atıp zombi öldürmüş.
+- Ortak `market.gd`: alınmış üründe sıradaki kademe seviyeye takılıysa kart sönmez, düğme "Alındı" yazar.
+- İngilizcede istasyondaki hat satırlarının sonu kesiliyordu (satıra 406 piksel sığar); üç açıklama kısaltıldı.
