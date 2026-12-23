@@ -46,7 +46,9 @@ func _ready() -> void:
 	ortak = preload("res://scripts/oyun/ortak.gd").new()
 	ortak.taban = 0.6
 	ortak.adres = "https://furkiozknn.github.io/buz-hatti/"
+	ortak.kaynak = ["Abstraction · FREE Music Loop Bundle · tallbeard.itch.io · CC0", "Polar_34 · Ambient Sound Effects · polar-34.itch.io · CC0"]
 	ortak.menude = func() -> bool: return durum in ["menu", "yardim", "duraklat"]
+	ortak.alt_ekran = func() -> bool: return durum == "yardim"
 	ortak.paylas = _paylas_metni
 	ortak.kose = Vector2(1, 1)
 	add_child(ortak)

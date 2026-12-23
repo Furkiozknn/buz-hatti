@@ -3,7 +3,7 @@
 Godot 4.7.2, 2B yan görünüş, Compatibility. Karlı gecede tren savunması. Görsel ve ses efektleri kodla üretilir; müzik CC0 (`muzik/KAYNAK.txt`).
 
 - **Tamamlanma (tahmin):** %75. Oynanabilir prototip; elle (insan) oynanmadı, botlarla ve otomatik turla doğrulandı.
-- **Sürüm:** 0.5.1 (22.12.2026): tüneller, hat seçimi, oyun kolu, müzik.
+- **Sürüm:** 0.6.0 (22.12.2026): tüneller, hat seçimi, oyun kolu, müzik.
 - **Son yedek:** `_yedek\gece-vagonu_20261219-041201_v0-1-1-arayuz.zip`. Kalan: insan testi.
 - **Yayın görselleri:** `yayin-gorsel\` (ekran-1..4, afis, kapak, ikon; `-- --oto=yayin` ile üretilir).
 
@@ -59,3 +59,6 @@ godot --path "D:\Claude Code\oyunlar\gece-vagonu"
 
 ## v0.5.1 (22.12.2026)
 - Tablette akıcılık: bütün sahne tek çizimde toplanıyor. Başlangıç anlatımı basınç uyarısıyla çakışmaz, menüdeki tren seçili lokomotifi gösterir. Yavaş aygıtta çözünürlük kendiliğinden iner (Görüntü: Otomatik / Net / Hafif). Dik tutunca uyarı oyunu durdurur ve oyuna girmeyi engellemez, Android geri tuşu duraklatır, menüde sürüm yazar.
+
+## v0.6.0 (23.12.2026)
+- Tipi uğultusu ve kazan ateşi hazır ses kaydı; geri tuşu "Nasıl oynanır" sayfasından menüye döner. Menüdeki sürüm yazısına dokununca hazır varlıkların kaynakları açılır.

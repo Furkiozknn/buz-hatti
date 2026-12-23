@@ -1,5 +1,5 @@
 extends Node
-## Kodla üretilen sesler (dosya yok): tren ritmi hıza bağlı, düdük, kürek, tüfek, zombi.
+## Kodla üretilen sesler ve iki kayıt (tipi rüzgârı, kazan ateşi: Polar_34, CC0; bkz. ses/KAYNAK.txt): tren ritmi hıza bağlı, düdük, kürek, tüfek, zombi.
 
 const HZ := 22050
 var acik := true
@@ -8,6 +8,7 @@ var sesler := {}
 var _oyn: Array = []
 var _tren: AudioStreamPlayer
 var _ruzgar: AudioStreamPlayer
+var _ates: AudioStreamPlayer
 var _muzik: AudioStreamPlayer
 var _rng := RandomNumberGenerator.new()
 
@@ -40,8 +41,12 @@ func _ready() -> void:
 	_tren.stream = _tren_dongu()
 	add_child(_tren)
 	_ruzgar = AudioStreamPlayer.new()
-	_ruzgar.stream = _ruzgar_dongu()
+	_ruzgar.stream = _kayit(preload("res://ses/tipi.ogg"))
 	add_child(_ruzgar)
+	_ates = AudioStreamPlayer.new()
+	_ates.stream = _kayit(preload("res://ses/ates.ogg"))
+	_ates.volume_db = -20.0
+	add_child(_ates)
 	# müzik: Abstraction (CC0), bkz. muzik/KAYNAK.txt
 	_muzik = AudioStreamPlayer.new()
 	var m: AudioStreamOggVorbis = load("res://muzik/hat.ogg")
@@ -79,11 +84,15 @@ func dongu(hiz: float, oyunda: bool) -> void:
 			_tren.stop()
 		if _ruzgar.playing:
 			_ruzgar.stop()
+		if _ates.playing:
+			_ates.stop()
 		return
 	if not _tren.playing:
 		_tren.play()
 	if not _ruzgar.playing:
 		_ruzgar.play()
+	if not _ates.playing:
+		_ates.play()
 	_tren.pitch_scale = clampf(0.35 + hiz / 12.0, 0.35, 2.0)
 	_tren.volume_db = lerpf(-30.0, -9.0, clampf(hiz / 8.0, 0.0, 1.0))
 	_ruzgar.volume_db = lerpf(-26.0, -14.0, clampf(hiz / 16.0, 0.0, 1.0))
@@ -252,13 +261,6 @@ func _tren_dongu() -> AudioStreamWAV:
 		o[i] = cuf * 1.1 + tik
 	return _wav(o, true)
 
-func _ruzgar_dongu() -> AudioStreamWAV:
-	var n := int(2.0 * HZ)
-	var o := PackedFloat32Array()
-	o.resize(n)
-	var lp := 0.0
-	for i in n:
-		var t := float(i) / n
-		lp += (_rng.randf_range(-1, 1) - lp) * 0.03
-		o[i] = lp * (0.7 + 0.3 * sin(TAU * t)) * 1.4
-	return _wav(o, true)
+func _kayit(k: AudioStreamOggVorbis) -> AudioStreamOggVorbis:
+	k.loop = true
+	return k

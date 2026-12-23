@@ -1,0 +1,3 @@
+tipi.ogg ("wind1" ve "wind2" üst üste, döngü), ates.ogg ("fire"): Polar_34
+Paket: Ambient Sound Effects, https://polar-34.itch.io/ambient-sfx
+Lisans: CC0 (kamu malı)
