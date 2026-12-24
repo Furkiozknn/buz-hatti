@@ -116,3 +116,8 @@ godot --path .
 - Menü: `_menu_boyu()` sığan en büyük düğmeyi seçer (46-78 birim); dar ekranda panel sağ alttaki dil ve ses düğmelerinin üstünde biter (`_menu_alti()`).
 - Nasıl oynanır 860 birim genişlikte (`_alt_olcu()`); 560'ta 750 birim yükseklikle ekrandan taşıyordu.
 - Test: `_t_parmak` (78/0).
+
+## v0.11.4 (24.12.2026): istasyonda yanlış kalkış
+- Hata (tablet turunda görüldü, 0.11.3'te arttı): telefonda "Yola çık" düğmesi Kürek ve Ateş tuşlarının yerine geliyor; istasyona varırken basmayı sürdüren oyuncu alışveriş yapmadan yola çıkıyordu.
+- Düzeltme: `_dukkan_kapak` parmakla oynarken panelin ilk saniyesinde dokunuşu yutar, panel o sırada belirir. Klavye ve fareyle beklenmez.
+- Test: `_t_parmak` "istasyon kapagi"; gerçek dokunuşla ilk 0,8 sn'de 5 dokunuş denendi, tren istasyonda kaldı.

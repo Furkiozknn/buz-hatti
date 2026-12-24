@@ -85,6 +85,7 @@ Prototip. İçerik az: tek zombi seti, üç vagon türü. Gerçek oyun koluyla d
 - `v0.11.1`: seferi yarıda bırakıp ana menüye dönünce de hurda, yol ve zombi sayısı yazılır; duraklatma ekranı ne kadar hurda gideceğini söyler. Hiç oynamadan bekleyen sefer artık hurda vermez. Android uygulaması hazırlandı.
 - `v0.11.2`: kazan doluyken kürek kömürü boşa yakmaz. İstasyon, sıradaki yolun yaklaşık kaç kömür istediğini yazar; kömür yetmeyecekse kalkıştan önce bir kez uyarır. Oynanmış ilk sefer, marketin en ucuz ürününe yetecek kadar hurda getirir.
 - `v0.11.3`: telefonda istasyon iki sütun oldu, satırlar iki kat büyüdü; numara ve Q gibi klavye işaretleri kalktı. Menü düğmeleri büyüdü. Nasıl oynanır sayfası artık ekrana sığar.
+- `v0.11.4`: telefonda istasyona varınca panel ilk saniye dokunuş almaz; Kürek ya da Ateş'e basmayı sürdürürken yanlışlıkla yola çıkılmaz.
 
 ## Lisans
 

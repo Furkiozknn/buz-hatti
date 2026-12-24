@@ -390,4 +390,13 @@ func _t_parmak() -> void:
 		var isaretli: int = satir.filter(func(b: Button) -> bool: return b.text.begins_with("Q  [") or b.text.left(1).is_valid_int()).size()
 		var boy: float = satir.map(func(b: Button) -> float: return b.custom_minimum_size.y).min()
 		ok(isaretli == (0 if p else satir.size()) and (boy >= 60.0) == p, "istasyon satirlari, parmak %s: %d isaretli, boy %d" % [p, isaretli, boy])
+		# panel yeni açıldı: parmakla ilk saniye dokunuş yutulur, klavye ve fareyle beklenmez
+		a.d.durum = "yol"
+		a._dukkan_guncelle()
+		a.d.durum = "istasyon"
+		a._dukkan_guncelle()
+		var yeni: bool = a._dukkan_kapak.visible
+		a._dukkan_ms -= 1100
+		a._dukkan_guncelle()
+		ok(yeni == p and not a._dukkan_kapak.visible, "istasyon kapagi, parmak %s" % p)
 	a.free()

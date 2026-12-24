@@ -26,6 +26,8 @@ var _izgara: Array = []         # [ürünler, hatlar]: parmakla iki sütun
 var _son_menu: Array = []
 var parmak := false              # dokunarak oynanıyor: menü düğmeleri ve istasyon satırları büyür, klavye işaretleri kalkar
 var _dukkan_imlec := -1        # oyun koluyla gezilen satır (-1: kapalı)
+var _dukkan_kapak: Control      # panel yeni açılmışken dokunuşu yutar
+var _dukkan_ms := 0
 var _dukkan_bilgi: Label
 var _dukkan_komur: Label
 var _banner: Label
@@ -295,6 +297,9 @@ func _dukkan_kur() -> void:
 	_kalkis.pressed.connect(func(): secim.emit("kalkis"))
 	_cerceveli(_kalkis)
 	v.add_child(_kalkis)
+	_dukkan_kapak = Control.new()
+	_dukkan_kapak.mouse_filter = Control.MOUSE_FILTER_STOP
+	_dukkan.add_child(_dukkan_kapak)
 	_dukkan.visible = false
 	_dukkan_duzen()
 
@@ -338,9 +343,15 @@ func dukkan_secimi() -> String:
 
 func _dukkan_guncelle() -> void:
 	var acik: bool = d != null and d.durum == "istasyon" and not _menu.visible
+	if acik and not _dukkan.visible:
+		_dukkan_ms = Time.get_ticks_msec()
 	_dukkan.visible = acik
 	if not acik:
 		return
+	# Kürek ve Ateş tuşları "Yola çık"ın yerindeydi: basmayı sürdüren parmak alışveriş yapmadan yola çıkmasın.
+	var gecen := Time.get_ticks_msec() - _dukkan_ms
+	_dukkan_kapak.visible = parmak and gecen < 1000
+	_dukkan.modulate.a = 0.4 + 0.6 * gecen / 1000.0 if _dukkan_kapak.visible else 1.0
 	_dukkan.get_child(0).get_child(0).text = S.ISTASYON_ADLARI[d.ayak] + " istasyonu"
 	_dukkan_bilgi.text = "Hurda: %d  ·  Yolcu %d/%d  ·  Kömür %d/%d" % [d.hurda, d.yolcu_sayisi(), d.koltuk(), d.komur, S.KOMUR_MAX]
 	if parmak:                    # sağ üstteki kutu panelin altında kalır
