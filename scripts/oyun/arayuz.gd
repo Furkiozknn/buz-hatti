@@ -21,6 +21,10 @@ var _dukkan: PanelContainer
 var _dukkan_dugme := {}
 var _kalkis: Button
 var _hat_dugme: Array = []
+var _hat_baslik: Label
+var _izgara: Array = []         # [ürünler, hatlar]: parmakla iki sütun
+var _son_menu: Array = []
+var parmak := false              # dokunarak oynanıyor: menü düğmeleri ve istasyon satırları büyür, klavye işaretleri kalkar
 var _dukkan_imlec := -1        # oyun koluyla gezilen satır (-1: kapalı)
 var _dukkan_bilgi: Label
 var _dukkan_komur: Label
@@ -65,6 +69,7 @@ func _ready() -> void:
 	_banner_alt.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	_banner_alt.offset_top = 210
 	_banner_alt.offset_bottom = 244
+	_banner_alt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART      # geniş dükkânın yanında iki satıra iner
 	_banner_alt.add_theme_constant_override("outline_size", 7)
 	_banner_alt.add_theme_color_override("font_outline_color", Color(0.02, 0.03, 0.06, 0.9))
 	kok.add_child(_banner_alt)
@@ -129,17 +134,23 @@ func menu_goster(baslik: String, alt: String, secenekler: Array, baslik_renk: Co
 		_menu_kutu.remove_child(c)
 		c.queue_free()
 	_dugmeler.clear()
+	_son_menu = [baslik, alt, secenekler, baslik_renk]
+	var boy := _menu_boyu(alt, secenekler)
 	var b := _etiket(baslik, 52, baslik_renk)
 	b.add_theme_constant_override("outline_size", 8)
 	b.add_theme_color_override("font_outline_color", P.TREN_KOYU)
 	_menu_kutu.add_child(b)
 	if alt != "":
-		var a := _etiket(alt, 19, P.SOLUK)
+		var olcu := _alt_olcu(alt)
+		var a := _etiket(alt, olcu.y, P.SOLUK)
 		a.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		a.custom_minimum_size = Vector2(560, 0)
+		a.custom_minimum_size = Vector2(olcu.x, 0)
 		_menu_kutu.add_child(a)
 	for s in secenekler:
 		var dg := _dugme(s[0])
+		dg.custom_minimum_size.y = boy
+		if parmak:
+			dg.add_theme_font_size_override("font_size", 25)
 		var yan: bool = s.size() > 2            # küçük ayarlar aynı satırda yan yana durur
 		var ad: String = s[1]
 		dg.pressed.connect(func(): secim.emit(ad))
@@ -170,6 +181,42 @@ func menu_sec(i: int) -> void:
 func _ortala() -> void:
 	_menu.reset_size()
 	_menu.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE)
+	if parmak or _menu.size.x > 640.0:
+		_menu.position.y = maxf(8.0, minf(_menu.position.y, _menu_alti() - _menu.size.y))
+
+## Dar ekranda menü paneli sağ alttaki dil ve ses düğmelerinin üstünde biter.
+func _menu_alti() -> float:
+	var ek := get_viewport().get_visible_rect().size
+	return ek.y - (8.0 if ek.x > 1480.0 else 112.0)
+
+## Menü yazısının genişliği ve punto büyüklüğü. Nasıl oynanır uzun: dar satırla ekrandan taşar.
+func _alt_olcu(alt: String) -> Vector2i:
+	if alt.length() < 300:
+		return Vector2i(560, 19)
+	return Vector2i(860, 20 if parmak else 19)
+
+## Parmakla: satır sayısına göre sığan en büyük düğme (en çok 39 dp).
+func _menu_boyu(alt: String, secenekler: Array) -> float:
+	if not parmak:
+		return 46.0
+	var satir: int = secenekler.filter(func(s: Array) -> bool: return s.size() < 3).size() + int(secenekler.any(func(s: Array) -> bool: return s.size() > 2))
+	var alt_h := 0.0
+	if alt != "":
+		var olcu := _alt_olcu(alt)
+		alt_h = yazi_tipi.get_multiline_string_size(tr(alt), HORIZONTAL_ALIGNMENT_CENTER, olcu.x, olcu.y).y
+		alt_h += 10.0 + 3.0 * alt_h / yazi_tipi.get_height(olcu.y)      # etiketin satır arası 3
+	return clampf((_menu_alti() - 8.0 - 36.0 - 82.0 - alt_h) / satir - 10.0, 46.0, 78.0)
+
+## Dokunma ya da klavye: açık menü yeni boyla yeniden kurulur, istasyon paneli yeniden dizilir.
+func parmak_sec(p: bool) -> void:
+	if p == parmak:
+		return
+	parmak = p
+	_dukkan_duzen()
+	if _menu.visible:
+		var s := _secili
+		menu_goster.callv(_son_menu)
+		menu_sec(s)
 
 func menu_gizle() -> void:
 	_menu.visible = false
@@ -216,6 +263,11 @@ func _dukkan_kur() -> void:
 	v.add_child(_dukkan_bilgi)
 	_dukkan_komur = _etiket("", 16, P.SOLUK)
 	v.add_child(_dukkan_komur)
+	for i in 2:
+		var g := GridContainer.new()
+		g.add_theme_constant_override("h_separation", 8)
+		_izgara.append(g)
+	v.add_child(_izgara[0])
 	for i in DUKKAN_SIRA.size():
 		var ne: String = DUKKAN_SIRA[i]
 		var b := _dugme("")
@@ -223,8 +275,11 @@ func _dukkan_kur() -> void:
 		b.add_theme_font_size_override("font_size", 18)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.pressed.connect(func(): secim.emit("satin:" + ne))
-		v.add_child(b)
+		_izgara[0].add_child(b)
 		_dukkan_dugme[ne] = b
+	_hat_baslik = _etiket("Hat seç", 17, P.SOLUK)
+	v.add_child(_hat_baslik)
+	v.add_child(_izgara[1])
 	for i in 2:
 		var hb := _dugme("")
 		hb.custom_minimum_size = Vector2(430, 34)
@@ -232,13 +287,46 @@ func _dukkan_kur() -> void:
 		hb.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		hb.clip_text = true
 		hb.pressed.connect(func(): secim.emit("hat:%d" % i))
-		v.add_child(hb)
+		_cerceveli(hb)
+		_izgara[1].add_child(hb)
 		_hat_dugme.append(hb)
 	_kalkis = _dugme("Boşluk: Yola çık")
 	_kalkis.custom_minimum_size = Vector2(430, 46)
 	_kalkis.pressed.connect(func(): secim.emit("kalkis"))
+	_cerceveli(_kalkis)
 	v.add_child(_kalkis)
 	_dukkan.visible = false
+	_dukkan_duzen()
+
+## Düğmenin iki hâli "stil" içinde durur: [düz, çerçeveli].
+func _cerceveli(b: Button) -> void:
+	var sade: StyleBoxFlat = b.get_theme_stylebox("normal")
+	var cizgili: StyleBoxFlat = sade.duplicate()
+	cizgili.border_color = P.FENER
+	cizgili.set_border_width_all(2)
+	b.set_meta("stil", [sade, cizgili])
+
+## Parmakla: iki sütun, 34 dp satır, rota çizgisinin altından başlar. Klavyeyle: tek sütun, dar satır.
+func _dukkan_duzen() -> void:
+	for b: Button in _dukkan_dugme.values() + _hat_dugme:
+		var hat: bool = b in _hat_dugme
+		b.custom_minimum_size = Vector2(322, 68) if parmak else Vector2(430, 34)
+		b.clip_text = hat or parmak
+		b.add_theme_font_size_override("font_size", (17 if hat else 19) if parmak else (16 if hat else 18))
+	_kalkis.custom_minimum_size = Vector2(430, 68 if parmak else 46)
+	_kalkis.add_theme_stylebox_override("normal", _kalkis.get_meta("stil")[int(parmak)])      # karın üstünde düz düğme seçilmez
+	_dukkan_bilgi.add_theme_font_size_override("font_size", 19 if parmak else 17)
+	_dukkan_komur.add_theme_font_size_override("font_size", 19 if parmak else 16)
+	_hat_baslik.visible = parmak
+	for g: GridContainer in _izgara:
+		g.columns = 2 if parmak else 1
+		g.add_theme_constant_override("v_separation", 7 if parmak else 5)
+	_dukkan.anchor_top = 0.0 if parmak else 0.5
+	_dukkan.anchor_bottom = _dukkan.anchor_top
+	_dukkan.offset_left = -714 if parmak else -500
+	_dukkan.offset_right = -14 if parmak else -20
+	_dukkan.offset_top = 86 if parmak else -244
+	_dukkan.offset_bottom = 600 if parmak else 268
 
 func dukkan_gez(yon: int) -> void:
 	_dukkan_imlec = posmod(_dukkan_imlec + yon, DUKKAN_SIRA.size() + 1) if _dukkan_imlec >= 0 else 0
@@ -255,6 +343,8 @@ func _dukkan_guncelle() -> void:
 		return
 	_dukkan.get_child(0).get_child(0).text = S.ISTASYON_ADLARI[d.ayak] + " istasyonu"
 	_dukkan_bilgi.text = "Hurda: %d  ·  Yolcu %d/%d  ·  Kömür %d/%d" % [d.hurda, d.yolcu_sayisi(), d.koltuk(), d.komur, S.KOMUR_MAX]
+	if parmak:                    # sağ üstteki kutu panelin altında kalır
+		_dukkan_bilgi.text += "  ·  Mermi %d" % d.mermi
 	var gk: int = d.gereken_komur()
 	_dukkan_komur.text = "Sıradaki yol yaklaşık %d kömür ister" % gk if d.komur >= gk else "Kömür yetmez: sıradaki yol yaklaşık %d ister" % gk
 	_dukkan_komur.add_theme_color_override("font_color", P.SOLUK if d.komur >= gk else P.KOTU)
@@ -262,7 +352,7 @@ func _dukkan_guncelle() -> void:
 		var ne: String = DUKKAN_SIRA[i]
 		var b: Button = _dukkan_dugme[ne]
 		var f: int = S.DUKKAN[ne]["fiyat"]
-		b.text = "%d  %s  —  %d hurda" % [i + 1, S.DUKKAN[ne]["ad"], f]
+		b.text = "%s\n%d hurda" % [S.DUKKAN[ne]["ad"], f] if parmak else "%d  %s  —  %d hurda" % [i + 1, S.DUKKAN[ne]["ad"], f]
 		var olmaz: bool = d.hurda < f
 		if ne.begins_with("vagon_") and d.vagonlar.size() >= S.MAX_VAGON:
 			olmaz = true
@@ -278,7 +368,8 @@ func _dukkan_guncelle() -> void:
 			continue
 		var h: Dictionary = S.HAT[d.hat_secenek[i]]
 		var bu: bool = i == d.hat_secili
-		hb.text = "%s %s: %s" % ["Q  [x]" if bu else "Q  [  ]", h["ad"], h["bilgi"]]
+		hb.text = "%s\n%s" % [h["ad"], h["bilgi"]] if parmak else "%s %s: %s" % ["Q  [x]" if bu else "Q  [  ]", h["ad"], h["bilgi"]]
+		hb.add_theme_stylebox_override("normal", hb.get_meta("stil")[int(bu and parmak)])
 		hb.add_theme_color_override("font_color", P.FENER if bu else P.SOLUK)
 	if d.cati_temiz():
 		_kalkis.text = "Boşluk: Yola çık (sonraki: %s)" % S.ISTASYON_ADLARI[mini(d.ayak + 1, S.ISTASYONLAR.size() - 1)]
@@ -303,7 +394,7 @@ func _process(delta: float) -> void:
 	_banner_alt.modulate.a = a
 	ipucu_t = maxf(0.0, ipucu_t - delta)
 	_dukkan_guncelle()
-	var sag := -520.0 if _dukkan.visible else 0.0
+	var sag := -_dukkan.size.x - 40.0 if _dukkan.visible else 0.0
 	_banner.offset_right = sag
 	_banner_alt.offset_right = sag
 	_hud_yenile()
@@ -312,7 +403,7 @@ func _hud_yenile() -> void:
 	if d == null:
 		return
 	var ek := hud.size
-	var genel := [hud_acik, ek, d.durum, d.get_instance_id(), TranslationServer.get_locale()]
+	var genel := [hud_acik, ek, d.durum, d.get_instance_id(), TranslationServer.get_locale(), parmak]
 	_suru_say()
 	var im := {
 		"sol": genel + [int(d.basinc * 90.0), int(d.hiz * 3.6), d.komur, int(d.kutle() * 100.0), d.hurda, d.mermi, d.yolcu_sayisi(), d.koltuk()] + _suru,
@@ -400,6 +491,8 @@ func _sol_ciz() -> void:
 			metin = "Sürü geride kalıyor (%d)" % arkada
 		_yaz(Vector2(18, 160), metin, 19, r2)
 	# sağ üst
+	if parmak and d.durum == "istasyon":      # geniş dükkân buraya gelir, aynı sayılar onda yazar
+		return
 	_panel(Rect2(ek.x - 234, 14, 220, 96))
 	_yaz(Vector2(ek.x - 220, 42), "Hurda  %d" % d.hurda, 20, P.YAZI)
 	_yaz(Vector2(ek.x - 220, 70), "Mermi  %d" % d.mermi, 20, P.KOTU if d.mermi < 15 else P.YAZI)

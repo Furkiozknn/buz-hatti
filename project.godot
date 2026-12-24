@@ -4,7 +4,7 @@ config_version=5
 [application]
 
 config/name="Buz Hattı"
-config/version="0.11.2"
+config/version="0.11.3"
 config/description="Karlı gecede trenini sürüden koru: makineyi besle, vagonları savun, yolcuları son istasyona taşı"
 run/main_scene="res://ana.tscn"
 config/use_custom_user_dir=true

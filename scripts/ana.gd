@@ -62,6 +62,7 @@ func _ready() -> void:
 	ortak.paylas = _paylas_metni
 	ortak.kose = Vector2(1, 1)
 	add_child(ortak)
+	arayuz.parmak_sec(ortak.dokunma)
 	_market_kur()
 	ara = preload("res://scripts/oyun/ara_sahne.gd").new()
 	add_child(ara)
@@ -370,6 +371,8 @@ func _kol_dugme(b: JoyButton) -> void:
 
 func _process(delta: float) -> void:
 	arayuz.dokunmatik = dokun.aktif
+	if arayuz.parmak != ortak.dokunma and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):      # basılan düğme parmağın altında yenilenmesin
+		arayuz.parmak_sec(ortak.dokunma)
 	if dunya == null:
 		return
 	if durum == "sahne":           # dünyayı sahnenin karesi oynatır

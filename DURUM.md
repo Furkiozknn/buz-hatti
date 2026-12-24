@@ -109,3 +109,10 @@ godot --path .
 - İlk sefer: `ana.gd` `_depoya()` oynanmış ilk seferi `S.ILK_SEFER` (6) hurdaya tamamlar, bir kez (`market.depo["ilk"]`). Oynanmış: istasyona varmış ya da kürek atıp zombi öldürmüş.
 - Ortak `market.gd`: alınmış üründe sıradaki kademe seviyeye takılıysa kart sönmez, düğme "Alındı" yazar.
 - İngilizcede istasyondaki hat satırlarının sonu kesiliyordu (satıra 406 piksel sığar); üç açıklama kısaltıldı.
+
+## v0.11.3 (24.12.2026): telefon düzeni
+- `arayuz.parmak`: dokunarak oynanınca doğru olur (`ortak.dokunma`; istasyonda ekran tuşları kalktığı için `dokun.aktif` yetmez). Basılı düğme varken değişmez, `parmak_sec()` açık menüyü yeni boyla yeniden kurar.
+- İstasyon parmakla: iki sütun, 68 birim (34 dp) satır, altında "Hat seç"; numara ve "Q [x]" yok, seçili hat çerçeveli. Panel sağ üstteki kutunun yerine de geldiği için mermi panelde yazar, kutu gizlenir. Klavye düzeni aynı.
+- Menü: `_menu_boyu()` sığan en büyük düğmeyi seçer (46-78 birim); dar ekranda panel sağ alttaki dil ve ses düğmelerinin üstünde biter (`_menu_alti()`).
+- Nasıl oynanır 860 birim genişlikte (`_alt_olcu()`); 560'ta 750 birim yükseklikle ekrandan taşıyordu.
+- Test: `_t_parmak` (78/0).

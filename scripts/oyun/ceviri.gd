@@ -194,6 +194,7 @@ const TABLO := [
 	["VARDIK!", "WE MADE IT!"],
 	["HAT KESİLDİ", "END OF THE LINE"],
 	["Tekrar", "Again"],
+	["Hat seç", "Choose a line"],
 	["Boşluk: Yola çık", "Space: Depart"],
 	["Boşluk: Yola çık (sonraki: {})", "Space: Depart (next: {})"],
 	["> {}", "> {}"],

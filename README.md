@@ -84,6 +84,7 @@ Prototip. İçerik az: tek zombi seti, üç vagon türü. Gerçek oyun koluyla d
 - `v0.11.0`: marketteki ürünler dört kademeye ayrıldı: Standart, Nadir, Altın ve Efsane. İki yeni Efsane ürün hurdayla alınmaz, başarıyla açılır: Son Durak'a ilk varışta kutup ışığı boyası, 15 yolcuyla varışta yeşil ve mor baca dumanı. Aldıkların ve hurdan durur.
 - `v0.11.1`: seferi yarıda bırakıp ana menüye dönünce de hurda, yol ve zombi sayısı yazılır; duraklatma ekranı ne kadar hurda gideceğini söyler. Hiç oynamadan bekleyen sefer artık hurda vermez. Android uygulaması hazırlandı.
 - `v0.11.2`: kazan doluyken kürek kömürü boşa yakmaz. İstasyon, sıradaki yolun yaklaşık kaç kömür istediğini yazar; kömür yetmeyecekse kalkıştan önce bir kez uyarır. Oynanmış ilk sefer, marketin en ucuz ürününe yetecek kadar hurda getirir.
+- `v0.11.3`: telefonda istasyon iki sütun oldu, satırlar iki kat büyüdü; numara ve Q gibi klavye işaretleri kalktı. Menü düğmeleri büyüdü. Nasıl oynanır sayfası artık ekrana sığar.
 
 ## Lisans
 

@@ -31,6 +31,7 @@ func _init() -> void:
 	_t_hat()
 	_t_loko()
 	_t_market()
+	_t_parmak()
 	print("SONUC: %d gecti, %d kaldi" % [gecen, kalan])
 	quit(0 if kalan == 0 else 1)
 
@@ -374,3 +375,19 @@ func _t_kazan() -> void:
 	kz.hat_secili = 1
 	print("kazan: 18 sn'de %d komur; sonraki yol %d, tipide %d" % [kz.istatistik["kurek"], gk, kz.gereken_komur()])
 	ok(gk > 14 and gk <= 30 and kz.gereken_komur() > gk, "yol icin gereken komur (%d, tipide %d)" % [gk, kz.gereken_komur()])
+
+func _t_parmak() -> void:
+	# istasyon satırları: klavyeyle numaralı ve dar, parmakla büyük ve klavye işaretsiz
+	var a = preload("res://scripts/oyun/arayuz.gd").new()
+	a._ready()
+	a.d = Dunya.new(3)
+	a.d.durum = "istasyon"
+	a.d.hat_secenek = ["ova", "tipi"]
+	for p: bool in [false, true, false]:
+		a.parmak_sec(p)
+		a._dukkan_guncelle()
+		var satir: Array = a._dukkan_dugme.values() + a._hat_dugme
+		var isaretli: int = satir.filter(func(b: Button) -> bool: return b.text.begins_with("Q  [") or b.text.left(1).is_valid_int()).size()
+		var boy: float = satir.map(func(b: Button) -> float: return b.custom_minimum_size.y).min()
+		ok(isaretli == (0 if p else satir.size()) and (boy >= 60.0) == p, "istasyon satirlari, parmak %s: %d isaretli, boy %d" % [p, isaretli, boy])
+	a.free()
