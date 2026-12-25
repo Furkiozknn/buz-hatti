@@ -135,3 +135,8 @@ godot --path .
 - Hikâyeyi geçen dokunuş ya da tık sefere bir el ateş olarak geçiyor, ateş ipucu da "yapıldı" sayılıp hiç çıkmıyordu; basış bırakılana dek ateş sayılmaz (`ana._tik_bekle`).
 - Test: `_t_ipucu`, `_t_ilk_yan`.
 - Tablette (Galaxy Tab A7) denendi: 0.11.4'ün üstüne kuruldu, kayıt korundu; kürek, yürüme, ateş, duraklatma, arka plandan dönüş, market, ilk istasyonda alışveriş ve yola çıkış çalıştı, hata kaydı yok. İstasyon, durak ve hikâye dokunuşu düzeltmeleri bundan sonra yapıldı; web sürümünde bilgisayarda, 960x540 fareyle ve 844x390 dokunarak denendi, iki kişilik ipuçları da orada görüldü. Gerçek telefonda denenmedi.
+
+## İstasyonda çatıda zombi varken dokunmatik (25.12.2026, taslak PR, yayınlanmadı)
+- Hata: parmakla istasyona çatıda zombiyle girilince ekran tuşları kalkıyor, panel de trenin önünü kapatıyordu; oyuncu vuramadan ölüyordu.
+- Düzeltme: `arayuz.parmak_savas()`. Çatı temizlenene kadar tuşlar durur, panel sonra açılır. Klavye, fare ve kol aynı.
+- Test: `_t_parmak` "catida zombi", "cati temiz".
