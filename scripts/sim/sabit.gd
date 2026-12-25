@@ -70,6 +70,8 @@ const TUNEL_TAVAN := 1.15      # çatıdan yükseklik
 const TUNEL_HASAR := 18.0
 const TUNEL_UYARI := 5.0       # saniye önceden haber
 const EGIK_HIZ := 0.45
+const ILK_YAN := 9.0          # seferin ilk yan zombisi: önce kürek ve ateş öğrenilsin
+const IPUCU_YOL := 2500.0     # toplam yolu bundan az olana açılış ipuçları gösterilir
 
 # lokomotifler: koşular arasında açılır. Her birinin bir artısı, bir eksisi var; ilerleme oyunu kolaylaştırmaz.
 # sart: [kayıt alanı, hedef]

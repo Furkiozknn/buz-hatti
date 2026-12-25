@@ -8,7 +8,7 @@ Tek kişi ya da aynı klavyede iki kişi (biri makinist, biri nişancı).
 A side-view train defence game for the browser: the train never stops and a horde runs after it.
 Shovel coal to keep the pressure up, shoot what climbs onto the roof, cut the last wagon loose when
 it drags you down, and reach the last station with as many passengers as you can. Solo or two players
-on one keyboard. Made with Godot 4.7; the game text is in Turkish.
+on one keyboard. Made with Godot 4.7; playable in English and Turkish.
 
 **Oyna / Play:** https://furkiozknn.github.io/buz-hatti/ · [itch.io](https://furkiozknn.itch.io/buz-hatti)
 
@@ -86,6 +86,7 @@ Prototip. İçerik az: tek zombi seti, üç vagon türü. Gerçek oyun koluyla d
 - `v0.11.2`: kazan doluyken kürek kömürü boşa yakmaz. İstasyon, sıradaki yolun yaklaşık kaç kömür istediğini yazar; kömür yetmeyecekse kalkıştan önce bir kez uyarır. Oynanmış ilk sefer, marketin en ucuz ürününe yetecek kadar hurda getirir.
 - `v0.11.3`: telefonda istasyon iki sütun oldu, satırlar iki kat büyüdü; numara ve Q gibi klavye işaretleri kalktı. Menü düğmeleri büyüdü. Nasıl oynanır sayfası artık ekrana sığar.
 - `v0.11.4`: telefonda istasyona varınca panel ilk saniye dokunuş almaz; Kürek ya da Ateş'e basmayı sürdürürken yanlışlıkla yola çıkılmaz.
+- `v0.11.5`: açılış ipuçları üç uzun satır yerine tek tek gelir ve işi yapınca kapanır; ilk yan zombi 9 saniye sonra çıkar. Telefonda ipuçları, uyarılar ve market yazıları büyüdü. İstasyon, hat ödülünün varınca verildiğini yazar. Hikâyeyi geçen dokunuş mermi harcamaz; istasyon ve sonuç ekranındaki küçük görüntü kusurları düzeldi.
 
 ## Lisans
 

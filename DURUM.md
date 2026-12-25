@@ -3,7 +3,7 @@
 Godot 4.7.2, 2B yan görünüş, Compatibility. Karlı gecede tren savunması. Görseller kodla üretilir; sesler gerçek kayıt (`ses/KAYNAK.txt`); müzik CC0 (`muzik/KAYNAK.txt`).
 
 - **Tamamlanma (tahmin):** %75. Oynanabilir prototip; elle (insan) oynanmadı, botlarla ve otomatik turla doğrulandı.
-- **Sürüm:** 0.11.1 (23.12.2026): kazanç düzeltmesi ve Android.
+- **Sürüm:** 0.11.5 (25.12.2026): GitHub ve itch.io'da. Google Play paketi hazır, yüklenmedi.
 - **Son yedek:** `_yedek\gece-vagonu_20261219-041201_v0-1-1-arayuz.zip`. Kalan: insan testi.
 - **Yayın görselleri:** `yayin-gorsel\` (ekran-1..4, afis, kapak, ikon; `-- --oto=yayin` ile üretilir).
 
@@ -13,7 +13,7 @@ Godot 4.7.2, 2B yan görünüş, Compatibility. Karlı gecede tren savunması. G
 godot --path .
 ```
 
-- Testler: `godot --headless --path . --script res://tests/test_cekirdek.gd` (32/32)
+- Testler: `godot --headless --path . --script res://tests/test_cekirdek.gd` (87/87)
 - Profiller: `--script res://tests/profil.gd` (tek kişi), `-- --iki` (iki kişi)
 - Otomatik tur: `-- --oto=ekran | perf | yayin`
 
@@ -121,3 +121,17 @@ godot --path .
 - Hata (tablet turunda görüldü, 0.11.3'te arttı): telefonda "Yola çık" düğmesi Kürek ve Ateş tuşlarının yerine geliyor; istasyona varırken basmayı sürdüren oyuncu alışveriş yapmadan yola çıkıyordu.
 - Düzeltme: `_dukkan_kapak` parmakla oynarken panelin ilk saniyesinde dokunuşu yutar, panel o sırada belirir. Klavye ve fareyle beklenmez.
 - Test: `_t_parmak` "istasyon kapagi"; gerçek dokunuşla ilk 0,8 sn'de 5 dokunuş denendi, tren istasyonda kaldı.
+
+## v0.11.5 (25.12.2026): açılış ipuçları ve telefon yazıları
+- Açılıştaki 47 kelimelik üç satır 14 saniye birlikte duruyordu. Artık tek satır: `arayuz.ipucu_ver([[metin, bitiren olay], ...])`. Oyuncu işi yapınca (`_olay` → `ipucu_oldu`) ya da 9 saniye dolunca sıradaki gelir; önceden yapılan işin ipucu hiç çıkmaz. Toplam yolu 2,5 km'yi geçen oyuncu (`S.IPUCU_YOL`) ipucu görmez; iki kişide tuşlar her seferde yazar.
+- İlk yan zombi seferin 9. saniyesinde doğar (`S.ILK_YAN`); eskiden kalkışla birlikte geliyor, ipuçları okunurken çatıya çıkıyordu.
+- Parmakla: makinistin başındaki ipucu 16'dan 23, tünel uyarısı 20'den 28, sürü satırı 19'dan 25 birime çıktı (telefonda 1 birim yaklaşık yarım dp).
+- Market: `market.buyuk` geniş telefonda (`arayuz.genis_telefon()`, 18:9 ve üstü) panoyu genişletir, açıklama 22, kademe adı 18 birim olur. Ortak dosyaya eklendi, varsayılanı kapalı; öbür Godot oyunlarında henüz yok.
+- İstasyonda hat başlığı "ödülü varınca verilir" der (iki düzende de).
+- Menü açıkken olay yazısı ve ipuçları çizilmez; sonuç panelinin arkasından sızıyorlardı.
+- Tünel ve "basınç düşük" uyarıları ipucu kutusuna göre piksel ile konumlanır; uzun trende ölçek küçülünce kutuya biniyorlardı.
+- İngilizcede tek kişilik satırlar düzeldi ("1 zombie", "1 passenger").
+- İstasyon panelinin arkasından makinistin ipucu sızmıyor (parmakla hiç çizilmez, klavyede kürek ipucu çıkmaz). Kaybedilen seferde varılmayan durak gri kalır, kalan mesafe yazar.
+- Hikâyeyi geçen dokunuş ya da tık sefere bir el ateş olarak geçiyor, ateş ipucu da "yapıldı" sayılıp hiç çıkmıyordu; basış bırakılana dek ateş sayılmaz (`ana._tik_bekle`).
+- Test: `_t_ipucu`, `_t_ilk_yan`.
+- Tablette (Galaxy Tab A7) denendi: 0.11.4'ün üstüne kuruldu, kayıt korundu; kürek, yürüme, ateş, duraklatma, arka plandan dönüş, market, ilk istasyonda alışveriş ve yola çıkış çalıştı, hata kaydı yok. İstasyon, durak ve hikâye dokunuşu düzeltmeleri bundan sonra yapıldı; web sürümünde bilgisayarda, 960x540 fareyle ve 844x390 dokunarak denendi, iki kişilik ipuçları da orada görüldü. Gerçek telefonda denenmedi.

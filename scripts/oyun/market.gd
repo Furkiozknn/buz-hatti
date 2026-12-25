@@ -28,6 +28,7 @@ var ses := Callable()            # (ad: String): "al", "olmaz", "tus"
 var simge := Callable()          # (c: Control, id: String, r: Rect2): ürünün resmi
 var yazi: Font
 var acik := false
+var buyuk := false               # telefonda: pano ekranı doldurur, küçük yazılar okunacak boya çıkar
 var renk := {"zemin": Color("#10151c"), "kart": Color("#1a222c"), "kenar": Color("#3a4a5b"), "yazi": Color("#f1e8d4"),
 	"soluk": Color("#a9b7bd"), "vurgu": Color("#ffd89a"), "uyari": Color("#ff8a80")}
 
@@ -260,7 +261,7 @@ func _kur() -> void:
 	_kok.add_child(orta)
 	var e := _kok.get_viewport().get_visible_rect().size
 	var pano := PanelContainer.new()
-	pano.custom_minimum_size = Vector2(minf(e.x - 24.0, 1320.0), minf(e.y - 16.0, 800.0))
+	pano.custom_minimum_size = Vector2(minf(e.x - 24.0, 1640.0 if buyuk else 1320.0), minf(e.y - 16.0, 800.0))
 	pano.add_theme_stylebox_override("panel", _kutu(renk["zemin"], renk["kenar"], 16, 14))
 	orta.add_child(pano)
 	var y := VBoxContainer.new()
@@ -283,7 +284,7 @@ func _kur() -> void:
 	bilgi.add_theme_constant_override("separation", 16)
 	y.add_child(bilgi)
 	_para_y = _yaz("", 25, renk["vurgu"], bilgi)
-	_yaz(para_yolu, 16, renk["soluk"], bilgi).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_yaz(para_yolu, 20 if buyuk else 16, renk["soluk"], bilgi).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_bosluk(bilgi)
 	_sev_y = _yaz("", 21, renk["yazi"], bilgi)
 	_sev_y.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -301,7 +302,7 @@ func _kur() -> void:
 		y.add_child(lej)
 		for kd: String in KD:
 			_rozet(kd, lej)
-			_yaz(KD_NOT[kd], 15, renk["soluk"], lej)
+			_yaz(KD_NOT[kd], 20 if buyuk else 15, renk["soluk"], lej)
 			_bosluk(lej)
 	var kay := ScrollContainer.new()
 	kay.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -321,7 +322,7 @@ func _kur() -> void:
 		for k: Dictionary in _kartlar:
 			k["pano"].custom_minimum_size.y = 160
 
-	_haber = _yaz(puan_yolu, 17, renk["soluk"], y)
+	_haber = _yaz(puan_yolu, 21 if buyuk else 17, renk["soluk"], y)
 	_haber.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_haber.custom_minimum_size.y = 24
 	_yenile()
@@ -373,16 +374,16 @@ func _kart_kur(u: Dictionary, ana: Node) -> void:
 	bas.add_theme_constant_override("separation", 10)
 	bas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	orta.add_child(bas)
-	_yaz(u["ad"], 23, renk["yazi"], bas)
+	_yaz(u["ad"], 25 if buyuk else 23, renk["yazi"], bas)
 	if _kademeli():
 		_rozet(u.get("kd", ""), bas)
 	var s0 := _kademe(u["sev"], 0)
 	if _bakilan > 0 and s0 > _bakilan and s0 <= sev():
-		_yaz("YENİ", 16, renk["vurgu"], bas).size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var ac_y := _yaz(u["acik"], 18, renk["soluk"], orta)
+		_yaz("YENİ", 20 if buyuk else 16, renk["vurgu"], bas).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var ac_y := _yaz(u["acik"], 22 if buyuk else 18, renk["soluk"], orta)
 	ac_y.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	ac_y.custom_minimum_size.x = 200
-	var dur := _yaz("", 17, renk["soluk"], orta)
+	var dur := _yaz("", 21 if buyuk else 17, renk["soluk"], orta)
 	var b := _dugme("", 20, _bas.bind(u["id"]), sira)
 	b.custom_minimum_size = Vector2(158, 66)
 	b.mouse_filter = Control.MOUSE_FILTER_PASS      # parmak düğmenin üstünden de kaydırabilsin
@@ -400,7 +401,7 @@ func _rozet(kd: String, ana: Node) -> void:
 	k.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	k.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ana.add_child(k)
-	_yaz(KD[kd], 14, renk["yazi"] if kd == "" else Color("#14101c"), k)
+	_yaz(KD[kd], 18 if buyuk else 14, renk["yazi"] if kd == "" else Color("#14101c"), k)
 
 
 func _bas(id: String) -> void:

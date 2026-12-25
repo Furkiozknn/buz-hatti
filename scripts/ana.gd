@@ -16,6 +16,7 @@ var sahne
 var arayuz
 var ses
 var durum := "menu"            # menu | oyun | duraklat | sonuc | yardim | sahne
+var _tik_bekle := false        # hikâyeyi geçen basış bırakılana dek ateş sayılmaz (yoksa ateş ipucu atlanıyordu)
 var dokun: CanvasLayer        # telefon tuşları
 var market: CanvasLayer            # menüde ve sonuçta depodaki hurdayla alışveriş
 var ortak: CanvasLayer             # dil, ses seviyesi, paylaşma
@@ -184,6 +185,7 @@ func _loko_sart(ad: String) -> String:
 	return "Sıradaki lokomotif %s: bir kez Son Durak'a var" % l["ad"]
 
 func yeni_oyun(n: int, tohum: int = -1) -> void:
+	_tik_bekle = true
 	oyuncu_sayisi = n
 	_tohum = tohum if tohum >= 0 else (_tohum * 7919 + 13) % 100000
 	dunya = Dunya.new(_tohum, n, kayit["loko"], _getirilen())
@@ -198,16 +200,17 @@ func yeni_oyun(n: int, tohum: int = -1) -> void:
 	_birikim = 0.0
 	_bekleyen.clear()
 	_komur_soruldu = -1
-	arayuz.ipucu_satirlari = [
-		"Kabinde (lokomotif arkası) E basılı tut: kürek atınca basınç ve hız artar. Kürek atarken ateş edemezsin.",
-		"Sürü yetişirse son vagona vurur, sonra çatıya tırmanır. Fare: nişan, sol tık: ateş, R: doldur.",
-		"Tünelde S basılı tut ve eğil: alçak tavan çatıdaki zombileri süpürür, ayakta kalırsan seni de vurur."]
+	# [ipucu, onu bitiren olay]: her seferinde tek satır görünür
+	var ipucu: Array = []
 	if n == 2:
-		arayuz.ipucu_satirlari = [
-			"1P: A/D, fare + sol tık, E etkileşim, R doldur.   2P: ok tuşları, Enter ateş (otomatik nişan), Sağ Shift etkileşim.",
-			"Biri kabinde kürek atsın, öteki vagonları savunsun. Rolleri istasyonda değiştirin.",
-			"Tünelde eğilin (1P: S, 2P: aşağı ok): alçak tavan çatıdaki zombileri süpürür, ayakta duranı da vurur."]
-	arayuz.ipucu_t = 14.0
+		ipucu = [["1P: A/D yürü, sol tık ateş, E kürek.   2P: oklar yürü, Enter ateş, Sağ Shift kürek.", ""],
+			["Biri kabinde kürek atsın, öteki vagonları savunsun.", ""],
+			["Tünelde eğilin: 1P S, 2P aşağı ok. Alçak tavan çatıyı süpürür.", "tunel_cikis"]]
+	elif float(kayit["top_yol"]) < S.IPUCU_YOL:
+		ipucu = [["E'yi basılı tut, kürek at: tren hızlanır. O sırada ateş edemezsin.", "kurek"],
+			["Sürü yetişirse son vagona yürü: fareyle nişan al, sol tıkla ateş et.", "ates"],
+			["Tünelde S'yi basılı tut, eğil: alçak tavan çatıdaki zombileri süpürür.", "tunel_cikis"]]
+	arayuz.ipucu_ver(ipucu)
 	arayuz.olay("YOLA ÇIKTIK", "Sıradaki durak: " + S.ISTASYON_ADLARI[0], P.FENER, 2.5)
 	ses.cal("duduk", -4.0)
 
@@ -239,6 +242,7 @@ func _secim(ad: String) -> void:
 			arayuz.menu_sec(1 if OS.has_feature("android") else 2)
 		"market":
 			arayuz.visible = false
+			market.buyuk = arayuz.genis_telefon()
 			market.ac()
 		"tekrar":
 			yeni_oyun(oyuncu_sayisi)
@@ -401,6 +405,11 @@ func _adim() -> void:
 		else:
 			var o: Dictionary = dunya.oyuncular[i]
 			komutlar.append(Girdi.komut(i, dunya, sahne.ekran(float(o["x"]), S.CATI + 1.3), sahne.get_global_mouse_position(), fare_aktif))
+			if i == 0 and _tik_bekle:
+				# parmakta ekran tuşu (J) ateş eder; fare emülasyonu orada kapanınca sol tık basılı kalmış görünür
+				_tik_bekle = fare_aktif and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+				if _tik_bekle:
+					komutlar[0]["ates"] = false
 	for b in _bekleyen:
 		komutlar[0].merge(b, true)
 	_bekleyen.clear()
@@ -421,6 +430,8 @@ func _adim() -> void:
 
 func _olay(e: Dictionary) -> void:
 	sahne.olay(e)
+	if e["tur"] != "ates" or int(e["o"]) >= 0:      # taretin atışı oyuncuyu saymaz
+		arayuz.ipucu_oldu(e["tur"])
 	match e["tur"]:
 		"ates":
 			ses.cal("tufek" if int(e["o"]) >= 0 else "taret", -8.0 if int(e["o"]) >= 0 else -14.0, randf_range(0.92, 1.08))
@@ -488,6 +499,7 @@ func _olay(e: Dictionary) -> void:
 				_sonuc(zafer)
 
 func _sahne_bitti() -> void:
+	_tik_bekle = true
 	_birikim = 0.0
 
 ## Depoya gidecek hurda. Oynanmış ilk sefer marketin en ucuz ürününe yetecek kadarını getirir (bir kez).

@@ -33,7 +33,10 @@ var _dukkan_komur: Label
 var _banner: Label
 var _banner_alt: Label
 var _banner_t := 0.0
-var ipucu_t := 0.0
+var ipucu_t := 0.0              # görünen açılış ipucunun kalan süresi (0: ipucu yok)
+var _ipuclari: Array = []       # [metin, onu bitiren olay]
+var _ipucu_i := 0
+var _ipucu_olan := {}           # bu seferde yapılan işler: ipucu gösterilmeden atlanır
 var _secili := 0
 var _dugmeler: Array = []
 
@@ -191,6 +194,10 @@ func _menu_alti() -> float:
 	var ek := get_viewport().get_visible_rect().size
 	return ek.y - (8.0 if ek.x > 1480.0 else 112.0)
 
+## Elde tutulan geniş ekran (18:9 ve üstü): bir birim yaklaşık yarım dp, yazılar ona göre büyür.
+func genis_telefon() -> bool:
+	return parmak and get_viewport().get_visible_rect().size.x >= 1400.0
+
 ## Menü yazısının genişliği ve punto büyüklüğü. Nasıl oynanır uzun: dar satırla ekrandan taşar.
 func _alt_olcu(alt: String) -> Vector2i:
 	if alt.length() < 300:
@@ -214,6 +221,7 @@ func parmak_sec(p: bool) -> void:
 	if p == parmak:
 		return
 	parmak = p
+	_banner_alt.add_theme_font_size_override("font_size", 27 if p else 22)
 	_dukkan_duzen()
 	if _menu.visible:
 		var s := _secili
@@ -279,7 +287,7 @@ func _dukkan_kur() -> void:
 		b.pressed.connect(func(): secim.emit("satin:" + ne))
 		_izgara[0].add_child(b)
 		_dukkan_dugme[ne] = b
-	_hat_baslik = _etiket("Hat seç", 17, P.SOLUK)
+	_hat_baslik = _etiket("Hat seç (ödülü varınca verilir)", 17, P.SOLUK)
 	v.add_child(_hat_baslik)
 	v.add_child(_izgara[1])
 	for i in 2:
@@ -322,7 +330,7 @@ func _dukkan_duzen() -> void:
 	_kalkis.add_theme_stylebox_override("normal", _kalkis.get_meta("stil")[int(parmak)])      # karın üstünde düz düğme seçilmez
 	_dukkan_bilgi.add_theme_font_size_override("font_size", 19 if parmak else 17)
 	_dukkan_komur.add_theme_font_size_override("font_size", 19 if parmak else 16)
-	_hat_baslik.visible = parmak
+	_hat_baslik.add_theme_font_size_override("font_size", 18 if parmak else 15)
 	for g: GridContainer in _izgara:
 		g.columns = 2 if parmak else 1
 		g.add_theme_constant_override("v_separation", 7 if parmak else 5)
@@ -398,12 +406,33 @@ func olay(metin: String, alt: String = "", renk: Color = P.YAZI, sure: float = 2
 	_banner.add_theme_color_override("font_color", renk)
 	_banner_t = sure
 
+## İlk sefer ipuçları: her seferinde tek satır. Oyuncu işi yapınca ya da süre dolunca sıradaki gelir.
+func ipucu_ver(satirlar: Array) -> void:
+	_ipuclari = satirlar
+	_ipucu_olan.clear()
+	_ipucu_i = -1
+	_ipucu_ilerle()
+
+func ipucu_oldu(olay_adi: String) -> void:
+	_ipucu_olan[olay_adi] = true
+	if ipucu_t > 0.0 and _ipuclari[_ipucu_i][1] == olay_adi:
+		ipucu_t = minf(ipucu_t, 0.8)
+
+func _ipucu_ilerle() -> void:
+	_ipucu_i += 1
+	while _ipucu_i < _ipuclari.size() and _ipucu_olan.has(_ipuclari[_ipucu_i][1]):
+		_ipucu_i += 1
+	ipucu_t = 9.0 if _ipucu_i < _ipuclari.size() else 0.0
+
 func _process(delta: float) -> void:
 	_banner_t -= delta
-	var a := clampf(_banner_t / 0.4, 0.0, 1.0)
+	var a := 0.0 if _menu.visible else clampf(_banner_t / 0.4, 0.0, 1.0)      # olay yazısı menünün arkasından sızmasın
 	_banner.modulate.a = a
 	_banner_alt.modulate.a = a
-	ipucu_t = maxf(0.0, ipucu_t - delta)
+	if ipucu_t > 0.0 and not _menu.visible:
+		ipucu_t -= delta
+		if ipucu_t <= 0.0:
+			_ipucu_ilerle()
 	_dukkan_guncelle()
 	var sag := -_dukkan.size.x - 40.0 if _dukkan.visible else 0.0
 	_banner.offset_right = sag
@@ -425,7 +454,7 @@ func _hud_yenile() -> void:
 	for t in d.tuneller:
 		im["rota"].append(t["bitti"])
 	var kayan: bool = ipucu_t > 0.0
-	im["yazi"].append(kayan)
+	im["yazi"].append_array([kayan, _ipucu_i, _menu.visible])
 	for i in d.oyuncular.size():
 		var o: Dictionary = d.oyuncular[i]
 		im["alt"].append_array([int(o["can"]), o["sarjor"], float(o["dolum_t"]) > 0.0, o["durum"]])
@@ -500,7 +529,7 @@ func _sol_ciz() -> void:
 			r2 = P.FENER
 		else:
 			metin = "Sürü geride kalıyor (%d)" % arkada
-		_yaz(Vector2(18, 160), metin, 19, r2)
+		_yaz(Vector2(18, 165 if parmak else 160), metin, 25 if parmak else 19, r2)
 	# sağ üst
 	if parmak and d.durum == "istasyon":      # geniş dükkân buraya gelir, aynı sayılar onda yazar
 		return
@@ -519,9 +548,10 @@ func _rota_ciz() -> void:
 		_c.draw_line(Vector2(rx, 44), Vector2(rx + rw, 44), Color(1, 1, 1, 0.3), 4)
 		var son: float = S.ISTASYONLAR[-1]
 		_c.draw_line(Vector2(rx, 44), Vector2(rx + rw * clampf(d.yol / son, 0, 1), 44), P.FENER, 4)
+		var vardi: bool = d.durum in ["istasyon", "zafer"]
 		for k in S.ISTASYONLAR.size():
 			var sx: float = rx + rw * float(S.ISTASYONLAR[k]) / son
-			_c.draw_circle(Vector2(sx, 44), 6, P.FENER if k < d.ayak or (k == d.ayak and d.durum != "yol") else P.SOLUK)
+			_c.draw_circle(Vector2(sx, 44), 6, P.FENER if k < d.ayak or (k == d.ayak and vardi) else P.SOLUK)
 		for t in d.tuneller:
 			var t1: float = rx + rw * float(t["bas"]) / son
 			_c.draw_rect(Rect2(t1 - 2.0, 37, 6, 14), P.TREN_SIYAH if t["bitti"] else P.KOTU)
@@ -529,7 +559,7 @@ func _rota_ciz() -> void:
 		_c.draw_rect(Rect2(tx - 7, 36, 14, 10), P.TREN)
 		var kalan: float = d.istasyona_kalan()
 		var hedef: String = S.ISTASYON_ADLARI[mini(d.ayak, S.ISTASYONLAR.size() - 1)]
-		_yaz(Vector2(rx, 70), "%s: %d m" % [hedef, int(kalan)] if d.durum == "yol" else hedef, 17, P.YAZI, HORIZONTAL_ALIGNMENT_CENTER, rw)
+		_yaz(Vector2(rx, 70), hedef if vardi else "%s: %d m" % [hedef, int(kalan)], 17, P.YAZI, HORIZONTAL_ALIGNMENT_CENTER, rw)
 
 func _alt_ciz() -> void:
 	var ek := hud.size
@@ -537,10 +567,11 @@ func _alt_ciz() -> void:
 	for i in d.oyuncular.size():
 		var o: Dictionary = d.oyuncular[i]
 		var px := 14.0 if i == 0 else ek.x - 274.0
-		var py := ek.y - 72.0
+		var yuk := 64.0 if parmak else 58.0
+		var py := ek.y - 14.0 - yuk
 		if dokunmatik:
 			px = minf(ek.x * 0.5 - 150.0, ek.x - 860.0)   # Doldur düğmesinin soluna
-		_panel(Rect2(px, py, 260, 58))
+		_panel(Rect2(px, py, 260, yuk))
 		var pr: Color = P.OYUNCU[i % 2]
 		_yaz(Vector2(px + 10, py + 22), "%dP" % (i + 1), 16, pr)
 		var can: float = float(o["can"]) / d.can_max
@@ -551,13 +582,16 @@ func _alt_ciz() -> void:
 			var dolu: bool = m < int(o["sarjor"])
 			_c.draw_rect(Rect2(px + 44 + m * ara, py + 28, ara * 0.7, 10), P.FENER if dolu else Color(1, 1, 1, 0.15))
 		if float(o["dolum_t"]) > 0.0:
-			_yaz(Vector2(px + 44, py + 53), "dolduruluyor", 13, P.SOLUK)
+			_yaz(Vector2(px + 44, py + 54), "dolduruluyor", 17 if parmak else 13, P.SOLUK)
 		if o["durum"] == "yerde":
 			_yaz(Vector2(px + 44, py + 53), "YERDE: arkadaşın kaldırsın" if d.oyuncular.size() > 1 else "YERDE", 13, P.KOTU, HORIZONTAL_ALIGNMENT_LEFT, 206)
 
 ## Oyuncunun başındaki uyarı ve ipuçları, ilk oyunun açıklama satırları.
 func _yazi_ciz() -> void:
+	if _menu.visible or (parmak and d.durum == "istasyon"):      # geniş dükkân trenin önünde, ekran tuşları da kapalı
+		return
 	var ek := hud.size
+	var boy := 23 if parmak else 16            # makinistin başındaki yazılar
 	var onceki_ipucu := Vector2(-9999, -9999)
 	for i in d.oyuncular.size():
 		var o: Dictionary = d.oyuncular[i]
@@ -565,16 +599,18 @@ func _yazi_ciz() -> void:
 		if o["durum"] == "ayakta" and sahne != null and d.durum == "yol":
 			var tk: float = d.tunele_kalan(float(o["x"]))
 			if tk < maxf(24.0, d.hiz * 2.6) and not o["kurek"]:
-				var tp: Vector2 = sahne.ekran(float(o["x"]), S.CATI + 3.5)
+				var tp: Vector2 = sahne.ekran(float(o["x"]), S.CATI + 2.6) - Vector2(0, boy * 1.7)      # ipucu kutusunun üstü
 				var ts := "S" if i == 0 else "Aşağı ok"
 				var tm := "%s basılı: EĞİL  %d m" % [ts, int(tk)] if tk > 0.0 else ("eğik kal" if o["egik"] else "%s: EĞİL!" % ts)
-				tp.x = clampf(tp.x, 140.0, ek.x - 140.0)
-				_yaz(tp + Vector2(-140, 0), tm, 20, P.IYI if o["egik"] else P.KOTU, HORIZONTAL_ALIGNMENT_CENTER, 280)
+				tp.x = clampf(tp.x, 200.0, ek.x - 200.0)
+				_yaz(tp + Vector2(-200, 0), tm, 28 if parmak else 20, P.IYI if o["egik"] else P.KOTU, HORIZONTAL_ALIGNMENT_CENTER, 400)
 		# bağlamsal ipucu
 		if o["durum"] == "ayakta" and sahne != null:
 			var tur: String = d.etkilesim_turu(i)
 			var tus := "E" if i == 0 else "Sağ Shift"
 			var metin := ""
+			if tur == "kurek" and d.durum != "yol":      # istasyonda kömür yanmaz
+				tur = ""
 			match tur:
 				"kurek":
 					metin = "Kazan dolu: kömür yanmıyor" if d.kazan_dolu() else "%s basılı: kürek at (kömür harcar, basınç artar)" % tus
@@ -587,30 +623,34 @@ func _yazi_ciz() -> void:
 			if metin != "":
 				var p: Vector2 = sahne.ekran(float(o["x"]), S.CATI + 2.6)
 				# iki oyuncu yakınsa ikinci ipucu bir satır yukarı çıkar; ekran dışına taşmaz
-				if absf(p.x - onceki_ipucu.x) < 420.0 and absf(p.y - onceki_ipucu.y) < 30.0:
-					p.y = onceki_ipucu.y - 30.0
-				p.x = clampf(p.x, 210.0, ek.x - 210.0)
+				if absf(p.x - onceki_ipucu.x) < boy * 26.0 and absf(p.y - onceki_ipucu.y) < boy * 1.9:
+					p.y = onceki_ipucu.y - boy * 1.9
+				var mg := _kutu_eni(metin, boy)
+				p.x = clampf(p.x, maxf(210.0, mg * 0.5 + 10.0), ek.x - maxf(210.0, mg * 0.5 + 10.0))
 				onceki_ipucu = p
-				var mg: float = yazi_tipi.get_string_size(tr(metin), HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 20.0
-				_panel(Rect2(p + Vector2(-mg * 0.5, -19), Vector2(mg, 26)))
-				_yaz(p + Vector2(-200, 0), metin, 16, P.YAZI, HORIZONTAL_ALIGNMENT_CENTER, 400)
+				if tur != "kurek" or ipucu_t <= 0.0 or _ipuclari[_ipucu_i][1] != "kurek":      # açılış ipucu aynı şeyi söylüyorsa bir kez yazılır
+					_kutulu(p, metin, boy)
 				if float(o["is_t"]) > 0.0:
 					var sure := S.KUREK_SURE if tur == "kurek" else (1.0 if tur == "ayir" else (2.0 if tur == "canlandir" else 0.5))
-					_c.draw_arc(p + Vector2(0, 14), 9, -PI * 0.5, -PI * 0.5 + TAU * float(o["is_t"]) / sure, 20, P.FENER, 3)
+					_c.draw_arc(p + Vector2(0, boy * 0.45 + 7.0), 9, -PI * 0.5, -PI * 0.5 + TAU * float(o["is_t"]) / sure, 20, P.FENER, 3)
 	# kabin ipucu: basınç düşükse
 	if d.durum == "yol" and d.basinc < 0.35 and ipucu_t <= 0.0 and sahne != null and fmod(d.zaman, 1.0) < 0.6:
-		var kp: Vector2 = sahne.ekran(-6.2, S.CATI + 4.2)
-		_yaz(kp + Vector2(-120, 0), "basınç düşük: kabinde kürek", 16, P.FENER, HORIZONTAL_ALIGNMENT_CENTER, 240)
-	# ilk ipuçları
+		var kp: Vector2 = sahne.ekran(-6.2, S.CATI + 2.6) - Vector2(0, boy * 3.4)      # tünel uyarısının da üstü
+		_yaz(kp + Vector2(-200, 0), "basınç düşük: kabinde kürek", 24 if parmak else 16, P.FENER, HORIZONTAL_ALIGNMENT_CENTER, 400)
 	if ipucu_t > 0.0:
-		var satirlar: Array = ipucu_satirlari
-		var y0 := 290.0
-		for j in satirlar.size():
-			_yaz(Vector2(0, y0 + j * 26.0), satirlar[j], 19, P.YAZI, HORIZONTAL_ALIGNMENT_CENTER, ek.x)
+		_kutulu(Vector2(ek.x * 0.5, 296.0), _ipuclari[_ipucu_i][0], 28 if parmak else 21)
+
+func _kutu_eni(metin: String, boy: int) -> float:
+	return yazi_tipi.get_string_size(tr(metin), HORIZONTAL_ALIGNMENT_LEFT, -1, boy).x + boy * 1.25
+
+## Koyu kutuda tek satır; p yazının alt orta noktası.
+func _kutulu(p: Vector2, metin: String, boy: int) -> void:
+	var mg := _kutu_eni(metin, boy)
+	_panel(Rect2(p + Vector2(-mg * 0.5, -boy * 1.2), Vector2(mg, boy * 1.65)))
+	_yaz(p + Vector2(-mg * 0.5, 0), metin, boy, P.YAZI, HORIZONTAL_ALIGNMENT_CENTER, mg)
 
 var hud_acik := false
 var dokunmatik := false          # ekran tuşları açık: yazılar ve paneller onların altından kaçar
-var ipucu_satirlari: Array = []
 
 ## Market kartındaki resim. Ölçü: 15 birim yarıçap.
 static func urun_ciz(c: Control, id: String, r: Rect2) -> void:

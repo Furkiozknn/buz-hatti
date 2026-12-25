@@ -36,7 +36,7 @@ var sarjor_max := S.SARJOR
 var sargi_n := 0
 var _sonraki_id := 1
 var _arka_t := 0.0
-var _yan_t := 0.0
+var _yan_t := S.ILK_YAN
 var _dalga_t := 30.0
 var _taret_t: Array = []
 

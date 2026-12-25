@@ -32,6 +32,8 @@ func _init() -> void:
 	_t_loko()
 	_t_market()
 	_t_parmak()
+	_t_ipucu()
+	_t_ilk_yan()
 	print("SONUC: %d gecti, %d kaldi" % [gecen, kalan])
 	quit(0 if kalan == 0 else 1)
 
@@ -400,3 +402,30 @@ func _t_parmak() -> void:
 		a._dukkan_guncelle()
 		ok(yeni == p and not a._dukkan_kapak.visible, "istasyon kapagi, parmak %s" % p)
 	a.free()
+
+func _t_ipucu() -> void:
+	# açılış ipuçları tek tek görünür: yapılan iş ipucunu kapatır, önceden yapılanınki hiç gösterilmez
+	var a = preload("res://scripts/oyun/arayuz.gd").new()
+	a._ready()
+	a.ipucu_ver([["bir", "kurek"], ["iki", "ates"], ["uc", "tunel_cikis"]])
+	a.ipucu_oldu("ates")
+	ok(a._ipucu_i == 0 and a.ipucu_t > 8.0, "baska is ilk ipucunu kapatmaz")
+	a.ipucu_oldu("kurek")
+	ok(a._ipucu_i == 0 and a.ipucu_t > 0.0 and a.ipucu_t < 1.0, "yapilan is ipucunu kapatir")
+	a._ipucu_ilerle()
+	ok(a._ipucu_i == 2 and a.ipucu_t > 8.0, "onceden yapilan isin ipucu atlanir")
+	a._ipucu_ilerle()
+	ok(a.ipucu_t == 0.0, "ipuclari biter")
+	a.ipucu_ver([])
+	a.ipucu_oldu("kurek")
+	ok(a.ipucu_t == 0.0, "deneyimli oyuncuda ipucu yok")
+	a.free()
+
+func _t_ilk_yan() -> void:
+	var d := Dunya.new(5)
+	var ilk := -1.0
+	for i in 1200:
+		d.adim(S.DT, _bos())
+		if ilk < 0.0 and d.zombiler.any(func(z: Dictionary) -> bool: return z["durum"] == "yan"):
+			ilk = i * S.DT
+	ok(ilk > S.ILK_YAN - 0.1 and ilk < S.ILK_YAN + 12.0, "ilk yan zombi %.1f sn" % ilk)
