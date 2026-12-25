@@ -349,8 +349,15 @@ func dukkan_secimi() -> String:
 		return "satin:" + DUKKAN_SIRA[_dukkan_imlec]
 	return "kalkis" if _dukkan_imlec == DUKKAN_SIRA.size() else "bos"
 
+## Parmakla istasyonda çatıda zombi kaldı: ekran tuşları durur, trenin önünü kapatan panel çatı temizlenince açılır.
+func parmak_savas() -> bool:
+	return parmak and d != null and d.durum == "istasyon" and not d.cati_temiz()
+
 func _dukkan_guncelle() -> void:
-	var acik: bool = d != null and d.durum == "istasyon" and not _menu.visible
+	var savas := parmak_savas()
+	var acik: bool = d != null and d.durum == "istasyon" and not _menu.visible and not savas
+	if savas and _banner_t <= 0.4:
+		olay("", "Önce çatıdaki zombileri temizle", P.KOTU, 1.0)
 	if acik and not _dukkan.visible:
 		_dukkan_ms = Time.get_ticks_msec()
 	_dukkan.visible = acik
@@ -443,7 +450,7 @@ func _hud_yenile() -> void:
 	if d == null:
 		return
 	var ek := hud.size
-	var genel := [hud_acik, ek, d.durum, d.get_instance_id(), TranslationServer.get_locale(), parmak]
+	var genel := [hud_acik, ek, d.durum, d.get_instance_id(), TranslationServer.get_locale(), parmak, parmak_savas()]
 	_suru_say()
 	var im := {
 		"sol": genel + [int(d.basinc * 90.0), int(d.hiz * 3.6), d.komur, int(d.kutle() * 100.0), d.hurda, d.mermi, d.yolcu_sayisi(), d.koltuk()] + _suru,
@@ -531,7 +538,7 @@ func _sol_ciz() -> void:
 			metin = "Sürü geride kalıyor (%d)" % arkada
 		_yaz(Vector2(18, 165 if parmak else 160), metin, 25 if parmak else 19, r2)
 	# sağ üst
-	if parmak and d.durum == "istasyon":      # geniş dükkân buraya gelir, aynı sayılar onda yazar
+	if parmak and d.durum == "istasyon" and not parmak_savas():      # geniş dükkân buraya gelir, aynı sayılar onda yazar
 		return
 	_panel(Rect2(ek.x - 234, 14, 220, 96))
 	_yaz(Vector2(ek.x - 220, 42), "Hurda  %d" % d.hurda, 20, P.YAZI)
@@ -588,7 +595,7 @@ func _alt_ciz() -> void:
 
 ## Oyuncunun başındaki uyarı ve ipuçları, ilk oyunun açıklama satırları.
 func _yazi_ciz() -> void:
-	if _menu.visible or (parmak and d.durum == "istasyon"):      # geniş dükkân trenin önünde, ekran tuşları da kapalı
+	if _menu.visible or (parmak and d.durum == "istasyon" and not parmak_savas()):      # geniş dükkân trenin önünde, ekran tuşları da kapalı
 		return
 	var ek := hud.size
 	var boy := 23 if parmak else 16            # makinistin başındaki yazılar

@@ -298,9 +298,9 @@ func _paylas_metni() -> String:
 		return "Buz Hattı'nda Son Durak'a %d yolcu ulaştırdım. Sen kaç kişi kurtarırsın?" % dunya.teslim
 	return "Buz Hattı'nda sürüden %.1f km kaçabildim. Sen ne kadar gidersin?" % (dunya.yol / 1000.0)
 
-## Telefonda ekranda görünecek tuşlar. İstasyonda dükkân dokunarak kullanılır, tuşlar kalkar.
+## Telefonda ekranda görünecek tuşlar. İstasyonda dükkân dokunarak kullanılır, tuşlar kalkar; çatıda zombi varsa dövüş bitene dek kalır.
 func _dokun_duzen() -> Array:
-	if durum != "oyun" or arayuz.menu_acik() or dunya.durum == "istasyon" or has_node("Oto"):
+	if durum != "oyun" or arayuz.menu_acik() or (dunya.durum == "istasyon" and not arayuz.parmak_savas()) or has_node("Oto"):
 		return []
 	fare_aktif = false             # ateş otomatik nişanla
 	return [{"ad": "Ateş", "tus": KEY_J}, {"ad": "Kürek", "tus": KEY_E}, {"ad": "Eğil", "tus": KEY_S}, {"ad": "Doldur", "tus": KEY_R}]
@@ -471,7 +471,8 @@ func _olay(e: Dictionary) -> void:
 		"istasyon":
 			ses.cal("istasyon", -6.0)
 			ses.cal("duduk", -8.0)
-			arayuz.olay(String(e["ad"]).to_upper() + " İSTASYONU", "Hurdayı harca, sonra Boşluk ile yola çık", P.FENER, 3.0)
+			arayuz.olay(String(e["ad"]).to_upper() + " İSTASYONU",
+				"Önce çatıdaki zombileri temizle" if arayuz.parmak_savas() else "Hurdayı harca, sonra Boşluk ile yola çık", P.FENER, 3.0)
 		"yolcu":
 			arayuz.olay("", "%d yolcu bindi" % int(e["n"]), P.PENCERE, 1.6)
 		"tunel":

@@ -401,6 +401,19 @@ func _t_parmak() -> void:
 		a._dukkan_ms -= 1100
 		a._dukkan_guncelle()
 		ok(yeni == p and not a._dukkan_kapak.visible, "istasyon kapagi, parmak %s" % p)
+		# çatıda zombi varken parmakla dövüşülebilmeli: ekran tuşları durur, geniş panel çatı temizlenince açılır
+		var ana = preload("res://scripts/ana.gd").new()
+		ana.arayuz = a
+		ana.dunya = a.d
+		ana.durum = "oyun"
+		a.d._zombi_ekle("yuruyen", -8.0, "cati", 0.0)
+		a._dukkan_guncelle()
+		var tuslar: Array = ana._dokun_duzen().map(func(t: Dictionary) -> int: return t["tus"])
+		ok((KEY_J in tuslar) == p and a._dukkan.visible == not p, "catida zombi, parmak %s: %d tus, panel %s" % [p, tuslar.size(), a._dukkan.visible])
+		a.d.zombiler.clear()
+		a._dukkan_guncelle()
+		ok(ana._dokun_duzen().is_empty() and a._dukkan.visible and a._dukkan_kapak.visible == p, "cati temiz, parmak %s: tuslar kalkar, panel acilir" % p)
+		ana.free()
 	a.free()
 
 func _t_ipucu() -> void:
