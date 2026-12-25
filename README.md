@@ -87,6 +87,7 @@ Prototip. İçerik az: tek zombi seti, üç vagon türü. Gerçek oyun koluyla d
 - `v0.11.3`: telefonda istasyon iki sütun oldu, satırlar iki kat büyüdü; numara ve Q gibi klavye işaretleri kalktı. Menü düğmeleri büyüdü. Nasıl oynanır sayfası artık ekrana sığar.
 - `v0.11.4`: telefonda istasyona varınca panel ilk saniye dokunuş almaz; Kürek ya da Ateş'e basmayı sürdürürken yanlışlıkla yola çıkılmaz.
 - `v0.11.5`: açılış ipuçları üç uzun satır yerine tek tek gelir ve işi yapınca kapanır; ilk yan zombi 9 saniye sonra çıkar. Telefonda ipuçları, uyarılar ve market yazıları büyüdü. İstasyon, hat ödülünün varınca verildiğini yazar. Hikâyeyi geçen dokunuş mermi harcamaz; istasyon ve sonuç ekranındaki küçük görüntü kusurları düzeldi.
+- `v0.11.6`: telefonda istasyona çatıda zombiyle girince ekran tuşları artık kaybolmaz: önce çatıyı temizlersin, istasyon paneli sonra açılır. Eskiden panel trenin önünü kapatıyor, ateş edemeden ölebiliyordun.
 
 ## Lisans
 

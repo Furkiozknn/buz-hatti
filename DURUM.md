@@ -1,4 +1,4 @@
-# Buz Hattı (gece-vagonu) — durum (22.12.2026)
+# Buz Hattı (gece-vagonu) — durum (25.12.2026, sürüm 0.11.6)
 
 Godot 4.7.2, 2B yan görünüş, Compatibility. Karlı gecede tren savunması. Görseller kodla üretilir; sesler gerçek kayıt (`ses/KAYNAK.txt`); müzik CC0 (`muzik/KAYNAK.txt`).
 
@@ -136,7 +136,10 @@ godot --path .
 - Test: `_t_ipucu`, `_t_ilk_yan`.
 - Tablette (Galaxy Tab A7) denendi: 0.11.4'ün üstüne kuruldu, kayıt korundu; kürek, yürüme, ateş, duraklatma, arka plandan dönüş, market, ilk istasyonda alışveriş ve yola çıkış çalıştı, hata kaydı yok. İstasyon, durak ve hikâye dokunuşu düzeltmeleri bundan sonra yapıldı; web sürümünde bilgisayarda, 960x540 fareyle ve 844x390 dokunarak denendi, iki kişilik ipuçları da orada görüldü. Gerçek telefonda denenmedi.
 
-## İstasyonda çatıda zombi varken dokunmatik (25.12.2026, taslak PR, yayınlanmadı)
+## İstasyonda çatıda zombi varken dokunmatik (v0.11.6)
 - Hata: parmakla istasyona çatıda zombiyle girilince ekran tuşları kalkıyor, panel de trenin önünü kapatıyordu; oyuncu vuramadan ölüyordu.
 - Düzeltme: `arayuz.parmak_savas()`. Çatı temizlenene kadar tuşlar durur, panel sonra açılır. Klavye, fare ve kol aynı.
-- Test: `_t_parmak` "catida zombi", "cati temiz".
+- Test: `_t_parmak` "catida zombi", "cati temiz". Tarayıcıda telefon boyunda (844x390) gerçek dokunuşla denendi: 0.11.5 aynı sahnede oyuncuyu öldürüyor, 0.11.6'da çatı temizlenip yola çıkılıyor. Tablette ve gerçek telefonda denenmedi.
+
+## v0.11.6 (25.12.2026)
+- Telefonda istasyona çatıda zombiyle girince ekran tuşları artık kaybolmaz: önce çatıyı temizlersin, istasyon paneli sonra açılır. Eskiden panel trenin önünü kapatıyor, ateş edemeden ölebiliyordun.
